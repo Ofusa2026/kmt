@@ -5327,6 +5327,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🛬🛫 **出迎え（入国）と見送り（出国）は別々の書類**＝［🖨️ 出迎え（入国）の書類］／［🖨️ 見送り（出国）の書類］＝ `regListDocExport(no, 'in'|'out')`。**分け方・題名・列は `REG_5_DOC_KINDS` の1箇所だけ**（その欄が要る人か値がある人だけ載せる）。⚠️ 見送りは退職した人が対象なので、画面の「未記入は在職中系のみ」のときは「未記入は全員」でいったん組み直して行を取り、画面は元に戻す。記録1件の書類は2つを続けて出す
 - 一覧の上のボタン＝ `regListDocExport(no, kind)`。**書類の行を作るのは `_regListDocRows(no)` の1箇所だけ**＝ `renderRegTaskList` が覚えた、いま出ている行（絞り込み・並べ替えのあと＝ `_regListLast[no]`）を `cell()` の値そのままで使う（記録の無い「人材情報でそろい」の人も入る）。対象外（`_st==='none'`）は入れない
 - 出力は記録1件と同じ `openRegDocExport(no, null, pre)`（3つめの引数＝一覧から作った中身）。履歴の対象期間は `d._period`、ファイル名は `d._who`
+- 🔢 管理番号・国籍は人材の `workers.management_no` / `nationality`。1名の記録の書類は `_reg5EnsureWorker()` が手元に無ければその1名を読み直してから作る（`openRegDocExport` / `regDocPreview`）
 - ✍️ 表の下の「上記のとおり、◯◯の送迎支援を実施しました。」と 日付・実施担当者（署名）の欄は `buildRegTaskDocHtml` の no===5 の `sign()` の1箇所＝ 署名は載っている担当者のフルネーム（自動）、日付は記録1件ならその実施日・一覧なら作成日
 - 📛 担当者の列は一覧でもフルネーム＝ 様式の定義の `fullNameCols`（いまは 5 の `arrive_staff` / `depart_staff`）。`renderRegTaskList` の `cell()` が `fullNameOf()` を通す（並べ替え・書類も同じ値）
 - 書類の表は `buildRegTaskDocHtml` の `no === 5`（一覧でも記録1件でも同じ表）。必要な欄（`needFields`）が空なら黄色、要らない欄は「—」。向きは横（`REG_DOC_ORIENT`）
