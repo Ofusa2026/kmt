@@ -5332,6 +5332,14 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 📛 担当者の列は一覧でもフルネーム＝ 様式の定義の `fullNameCols`（いまは 5 の `arrive_staff` / `depart_staff`）。`renderRegTaskList` の `cell()` が `fullNameOf()` を通す（並べ替え・書類も同じ値）
 - 書類の表は `buildRegTaskDocHtml` の `no === 5`（一覧でも記録1件でも同じ表）。必要な欄（`needFields`）が空なら黄色、要らない欄は「—」。向きは横（`REG_DOC_ORIENT`）
 
+#### 🖨️ 専用の書類が無い記録簿の書類（3・6・8・9・11・12・14 ／ 汎用）
+
+- **どの様式かは `REG_GENERIC_DOC_TASKS` の1箇所だけ**（判定は `_regGenericDocOn()`）。どれも `doc:true` ＋ `listDoc:true`
+- 記録1件＝ `_regGenericDocHtml()`＝ 対象者（所属機関・管理番号・氏名・国籍・生年月日・在留カード番号＝人材情報から）→ 欄を `grp` ごとの表 → `rows` の欄は表 → 表の下の一文と日付・実施担当者（署名）。
+  署名欄は担当者の欄（`REG_DOC_FULLNAME_KEYS`）がある様式だけ（3. 管理簿には出さない）。一文は `REG_GENERIC_SIGN_TEXT`（書いていない様式は「支援を実施しました」）、作るのは `_regGenericSignHtml()` の1箇所
+- 一覧＝ ［🖨️ 一覧を書類出力］＝ `regListDocExportGeneric()` → `_regGenericListDocHtml()`＝ 一覧の列（`listCols`）そのまま＋管理番号・国籍。行の値は `_regListDocRows()` の `cells`。A4横（`d._orient`＝ 出力の向きを覚えない）
+- 人材は `_reg5EnsureWorker()` が手元に無ければ読み直す（名前は 5. のときのまま）
+
 #### 🔤 一覧の並べ替えと 🗂 表示の切り替え（記録の一覧）
 
 - **見出しを押すと並べ替え**（1回目 A→Z ／ もう一度で Z→A）。人材リストと同じ動き
