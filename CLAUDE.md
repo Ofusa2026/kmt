@@ -5411,6 +5411,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - 📜 **右隣の【就任承諾書】＝ 支援担当者＝参考様式第２－５号／支援責任者＝第２－３号。文言は `STAFF_SHODAKU_FORMS` の1箇所だけ**（入管庁の様式のとおり）。
     紙面は `_shoDocHtml()`、開くのは `viewStaffShodaku(name, recId)`、出力は `staffShodakuOut()`。中身＝ 氏名・ふりがな・性別・生年月日は履歴書（`_srsData()`）／
     登録支援機関の名称・事業所＝その版の管理簿（`corp_name` / `office_name`）／役職＝行の `role_addr`（「役職なし」は空＝ `_shoTitleOf()`）。作成日・事業所及び部署・役職は画面で直せる（保存しない）。見られるのは履歴書と同じ本人と管理者だけ
+    **支援責任者は責任者（２－３号）と担当者（２－５号）の両方**＝ 出す種類は `_shoKindsOf()` の1箇所、`viewStaffShodaku(name, recId, kind)` の3つめで選ぶ
   - 📝 **記入例は `STAFF_RESUME_SAMPLE` の1箇所だけ**（入管庁の記載例＝法務 花子）。［📝 記入例を見る］＝ `viewStaffResumeSample()` が紙面に赤字で出す（`_srsDocHtml` の `_sample`）
 
 #### 📑 2. 支援委託契約書（5-10号）の【契約書の状況】
