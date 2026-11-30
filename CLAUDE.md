@@ -3090,6 +3090,16 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   **2つの違いは `CO_FEE_LOGS` の1箇所だけ**（履歴の入れ物・金額の欄の id）＝ 関数は `renderCoFeeLog(kind)` / `addCoFeeRow(kind)` /
   `onCoFeeChange(kind)` / `getCoFeeLog(kind)`（kind＝`init`／`pp`）、開いたときの金額は `_coFeeBefore[kind]`
 
+### 📜 協力確認書（所属機関の【基本情報】7. ／ `companies.coop_*`）
+
+- 列は `coop_submit_date`（提出日）／`coop_submit_to`（提出先）／`coop_submit_method`（提出方法）／`coop_text`（全文）＋ 取り込みの記録 `coop_updated_at` / `coop_updated_by`
+- **人材に出す1行を作るのは `_coopLine(co)` の1箇所だけ**（「2025年4月11日に愛媛県伊予郡松前町にメールにて協力確認書を提出済み」）。
+  出す先は記録簿 6.（住居確保・生活契約支援）の欄 `coop`「地域の協力依頼（協力確認書）」＝ `fromFn` ＋ `fillOnOpen`。外国人材の【その他支援】では、保存ずみの記録に入っていなくても所属機関のいまの内容を出す（`renderWorkerOtherSupport`）。読む列は `REG_COMPANY_SELECT_COLS` に入れてある
+- 📥 **Excel からまとめて取り込むのは管理者だけ＝ `openCoopImport()` → `coopImportRead()` → `runCoopImport()`**（xlsx は JSZip で読む＝ `_coopReadXlsx()`）。
+  列は見出しの言葉で自動で当てる（`COOP_IMP_COLS`・画面で選び直せる）。所属機関は 企業番号 → 企業名 → 全文の中の企業名 の順で1社に決まるときだけ（決まらない行は画面で選ぶ）。
+  提出日・提出先・提出方法は列が無ければ全文から読む（`_coopParseDate` / `_coopParseTo`〈都道府県は `COOP_PREFS`〉/ `_coopParseMethod`）。既定は空いている欄だけ入れる（上書きはチェック）
+- ⚠️ 2026/11/30 時点で「協力確認書_抽出.xlsx」（STOCK のノートから抜き出したもの）はまだ取り込んでいない＝ こちらの環境からはドライブを読めないため、画面から取り込む
+
 ### 🗂 所属機関の画面のタブ（① 一覧 ／ ② 収入印紙代の支払い）
 
 - タブは **`CO_SCREEN_TABS` の1箇所だけ**、切り替えは `setCoScreenTab(k)`（状態は `_coScreenTab`。画面を開くたびに ① に戻す）。② のときは上の数字（`statsRow`）と一覧の絞り込み（`.filters-section`）を隠す
