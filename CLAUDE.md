@@ -5447,6 +5447,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - **読むのは `_regContractOf(x, mode)` の1箇所だけ**＝ 記入フォームも一覧も同じものを見るので必ずそろう。
     外国人の行を引くのは `_regWkRow(x, mode)`（人材ごとの様式＝`x.ent`／無ければ記録の `worker_id`）
   - 値は 有／無し／**△**（`REG_CONTRACT_STATES`）。△はチェックリストで使われていた「要確認・一部あり」の印
+  - 📮 **(5-10) 支援委託契約書だけは選択肢が別＝ 郵送準備中／郵送済み／訪問待ち／企業返送待ち／有／無（`REG_S510_STATES`。項目の `states`）**。
+    選択肢を決めるのは `_regContractStatesOf(k)`、欄の中身は `_regContractOptsHtml()`（前の「無し」は「無」として出す＝ `REG_CONTRACT_STATE_ALIAS`／一覧に無い前の値＝△は先頭に残す）
+  - 🕘 **変えた人・日時は `contract_status` の `<k>_at` / `<k>_by` ＋ `<k>_log`（[{from,to,at,by}]・新しい順・`REG_CONTRACT_LOG_MAX` 件）＝ 付けるのは `_regContractStamp()` の1箇所だけ**
+    （保存のとき DB から読み直した前の値とくらべる）。欄の下に「最終変更 … 変更履歴」（`_regContractLogHtml()`）、一覧はマウスを乗せると出る
 - 欄に入れ直すのは `reg2FillContract()` の1箇所。
   ⚠️ **同じ企業・同じ人材のままなら入れ直さない**（`_reg2CtCoId` / `_reg2CtWkId`）＝
   保存のときも `onRegCompanyPick` / `onRegWorkerPick` を通るので、入れ直すと打った内容が消える
