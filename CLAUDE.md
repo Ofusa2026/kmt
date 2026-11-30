@@ -5326,6 +5326,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 
 - 一覧の上の［🖨️ 一覧を書類出力］＝ `regListDocExport(no)`。**書類の行を作るのは `_regListDocRows(no)` の1箇所だけ**＝ `renderRegTaskList` が覚えた、いま出ている行（絞り込み・並べ替えのあと＝ `_regListLast[no]`）を `cell()` の値そのままで使う（記録の無い「人材情報でそろい」の人も入る）。対象外（`_st==='none'`）は入れない
 - 出力は記録1件と同じ `openRegDocExport(no, null, pre)`（3つめの引数＝一覧から作った中身）。履歴の対象期間は `d._period`、ファイル名は `d._who`
+- 📛 担当者の列は一覧でもフルネーム＝ 様式の定義の `fullNameCols`（いまは 5 の `arrive_staff` / `depart_staff`）。`renderRegTaskList` の `cell()` が `fullNameOf()` を通す（並べ替え・書類も同じ値）
 - 書類の表は `buildRegTaskDocHtml` の `no === 5`（一覧でも記録1件でも同じ表）。必要な欄（`needFields`）が空なら黄色、要らない欄は「—」。向きは横（`REG_DOC_ORIENT`）
 
 #### 🔤 一覧の並べ替えと 🗂 表示の切り替え（記録の一覧）
