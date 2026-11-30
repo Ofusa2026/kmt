@@ -5130,6 +5130,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - ⚠️ **文中で使ってよいタグは `<b>` と `<a href>` だけ**（そのまま `innerHTML` に入れる）
   - 出すのは `_auditPartHtml(p)` の1箇所（`t` で振り分ける）。目次の飛び先は `auditGo(n)`
   - `AUDIT_DOCS` … `{ name, url }`。新しいタブで開くだけ（閲覧権限は Google 側）
+- 🔍 **タブの行の右の検索欄（`#auditQ`）＝ 3つのタブで共通。入れ物は `_auditQ` の1つだけ**（打つと `setAuditQ()` → 180ms 待って `_auditApplyQ()`）
+  - 01 概要＝ 当たった文字を黄色くする（`_auditHilite()` の1箇所＝ `#auditOvBody` の中の文字を `<mark class="aud-hit">` で包む。練習問題の枠は除く）。件数と［▲］［▼］／Enter（Shift+Enter で戻る）で順に飛ぶ＝ `auditHitGo()`
+  - 02 書類＝ 名前でしぼる（`_auditRenderDocs()`＝ `#auditDocList` だけ描き直す）／03 監査記録＝ `_auditRecQ` に渡して `_renderAuditRecList()`（記録の画面の中の検索欄はやめた）
+  - ⚠️ 検索欄は作り直さない（タブを切り替えたときだけ作り直し、入っている文字はそのまま引き継ぐ）。アップデートのお知らせには出さない（この画面は `UPDATE_NO_BANNER_SCREENS`）
 - 📝 **01 概要の練習問題（合格ラインなし・時間なし・1回 `AUDIT_PRAC_N`(20)問・何回でも）**＝ 見出しの箱のすぐ下の `#auditPracBox`（`renderAuditPracBox()`）
   - 問題は **`audit_practice_qs`**（答えも見えてよいので公開キーで読める・書くのはDBから）。**本番の試験（`ops_manual_quiz` の監査関連）とは別**で、本番と同じ内容は入れていない
   - 出す問題は **`_auditPracPick()` の1箇所**＝ まだ出していない問題を先に選ぶ（出したものは `localStorage` の `kmt_audit_prac_seen_<user_id>`、一巡したら最初から）。結果の履歴も `kmt_audit_prac_hist_<user_id>`（この端末だけ・DBに残さない）
