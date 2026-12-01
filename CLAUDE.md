@@ -1157,6 +1157,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - 🇮🇩 **インドネシアは人材担当ごとに1行＝ 行の `staff`。担当と頭文字は `CS_INDO_STAFF` の1箇所だけ**（レシカ＝レ／シスカ＝シ／リアン＝リ。一覧の頭文字は `_csNatShort()` が担当の頭文字にする）。
     インドネシアを選ぶと、まだ無い担当の行を足す（`updCandStatusRow` の中。日付・状況はコピー）。1本の文字列は「インドネシア（レシカ）」
     📥 2026/12/01 に現在の求人71件のインドネシアの行を DB で3行に分けた（日付・状況はコピー・見込み人数はレシカの行だけ。1031番は状況の「レシカ：」から担当を入れた）。直す前は `job_progress_cs_backup_20261201`
+  - 🗨 **【⑦ 募集状況・コメント】の下の「コメント」（`job_progress.comment`）は【人材担当のコメント】（`jinzai_comment`）にまとめた**（2026/12/01。中身は DB で後ろに足した＝ 控えは `job_progress_comment_backup_20261201`）。
+    `comment` の列は残すが画面・保存では使わない。労働局 求人管理簿の「備考」も `jinzai_comment` を出す（`JP_LEDGER_EDIT.comment`＝`jpf_jinzai_comment`）。行ごとの `cmt` は「今週のコメント（この国籍）」
   - 外側の入れ物の id は **`jpf_candidate_status` のまま**（売上見込みのセルを押したときの
     `openJobProgressDetail(src_row,'jpf_candidate_status')` がそのまま効く）
 
