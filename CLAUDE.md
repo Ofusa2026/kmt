@@ -3934,6 +3934,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 列＝ 管理番号・写真・氏名・企業・申請種別・希望在留資格・在留資格(現)・申請依頼日・申請日・**申請ステータス**・在籍ステータス・**メイン担当/サブ**（`coOfRow()`）・**確認担当**・現在の段階・申請メモ。描くのは `renderCvList()`
 - 確認担当＝ **`workers.apply_check_staff`**（一覧の選択欄でその場で保存＝ `cvSetCheckStaff()` の1箇所。選択肢は `cvCheckStaffOptionsHtml()`＝ 更新の企業確認担当と同じ並び `CV_CHECK_STAFF_FIXED` ＋ 名簿）、現在の段階＝ **`workers.apply_stage`**。人材詳細の【1. 申請情報】にも同じ2欄（`wf_apply_check_staff` / `wf_apply_stage`）
 - ⚠️ 更新の確認担当（`renewal_check_staff`）・現在の段階（`renewal_stage`）とは**別の列**
+- 🧹 **【現在の段階】の列は、いま出ている人のだれにも書かれていなければ列ごと出さない**（`renderCvList` の `showStage`）
+- 📐 **更新状況・認定・変更状況の一覧は、中身を「列の幅の合計」の min-width の箱に入れる＝ 幅を出すのは `_gridMinW(cols, gap, padX)` の1箇所だけ**（入れないと右端の列が色の帯・行からはみ出して切れる。2026/12/01 に実際に切れた）
 
 ### 📖 外国人材の【⑥ 使い方】タブ（`wsTab_guide`）
 
