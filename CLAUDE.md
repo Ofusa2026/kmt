@@ -1161,6 +1161,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
     **列は残すが画面・保存では使わない**（どちらも DB では空にした）。前に書いてあったものは国籍の行の `cmt` へ移した＝「5/19イ：…」のように国籍が付いた部分はその国籍の行、ほかは
     ① 本文の国名が1つ ② その求人の行の国籍が1つ ③ 書いた人（`updated_by`）の担当国籍 ④ 分からなければ先頭の行（行が無い国籍は行を足した）。
     控えは `job_progress_comment_backup_20261201` / `job_progress_jcmt_backup_20261201`。労働局 求人管理簿の「備考」は **`_csCmtText(r)` の1箇所**（行ごとのコメントをつなぐ）。国籍が空の行にもコメント欄を出す
+  - 📅 **募集開始日と日数＝ `job_progress.recruit_start`（今までの【募集開始日】の欄）**。進捗が `JP_OPEN_STATUSES`（新着・募集中・募集再開）以外 → このどれかに変わったら今日を入れ直す＝ **決めるのは `_jpOpenStartOf()` の1箇所だけ**（3つのあいだの移動では変えない／その保存で手で直していたらそちら）。
+    入れるのは `saveJobProgress` / `saveJobProgressNew`（空のとき）/ `sfSaveField`。日数は `_jpOpenDays()`（過去の求人は出さない）、一覧の「(◯日)」は `_csCellHtml` の行ごとの `_jpOpenDaysHtml()`、画面の上の1行は `_jpCsStartRefresh()`（`#jpCsStart`）。
+    job_progress は操作ログに残っていないので、2026/12/01 に空だった募集中の27件は `progress_changed_at` の日を入れた（控え `job_progress_recruit_start_backup_20261201`）
   - 外側の入れ物の id は **`jpf_candidate_status` のまま**（売上見込みのセルを押したときの
     `openJobProgressDetail(src_row,'jpf_candidate_status')` がそのまま効く）
 
