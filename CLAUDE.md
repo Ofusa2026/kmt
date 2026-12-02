@@ -239,6 +239,11 @@ UI変更やロジック変更のときは実際に描画して確かめる。
 - > ⚠️ **過去の事故**（2026/12/02）: 担当欄が名字だけだったので「@蛭田」と送られて🔴自分あてにならず、選択肢に「蛭田」と「蛭田　裕紀」が2つ並んでいた。
   > 同じ日に DB の担当の列（41列）を全部フルネームにした＝ 2,238件（控えは `staff_fullname_backup_20261202`。DB の同じきまりは `_kmt_staff_full_list()`）
 
+- 📣 **`mentions`（chat_messages / team_chat_messages）の名前も名簿の名前にそろえる＝ `mentionFullName()` / `mentionFullList()` の1箇所だけ**（名字だけ・「さん」付き・空白なし → 「姓　名」。1人に決まらないものはそのまま）。
+  書くときに `_sbFetchOne` が通す（表は `SB_MENTION_TABLES`）／`expandMentions()` の個人名もここを通す／自動で送る依頼・お願いの本文の `@名前` も通す。
+  DB にも同じきまりのトリガー `trg_kmt_mentions_full`（`_kmt_mentions_full()`）＝ 大房側・GAS から直接入る発言もそろう
+  - > ⚠️ **過去の事故**（2026/12/02）: `extractMentions()` が `@神出　紘陽` を空白で切って「神出」だけを入れていた（5,029件。同じ日にそろえた。控えは `mentions_fullname_backup_20261202`）
+
 ### 🏢 担当（メイン／サブ）を所属機関から引く
 
 - **引くのは `coOfRow(row)` の1箇所だけ**（人材の行でも予定の行でも同じ）
