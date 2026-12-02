@@ -6776,12 +6776,22 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 元データは要望リストの `_srRows` だけ（別に持たない）。数えるのは **`_mySrCounts()` の1箇所**＝ 自分の依頼（未完了・依頼者が自分＝`_renSameName()`）／実装完了（自分の依頼で ✅ 実装完了＝`_mySrDoneRows()`）の2つだけ（全体・着手済みのカードはいらないと言われた）。タブの文字・上のカード・一覧が同じ数になる
 - 管理者リストの依頼は管理者にしか数えない。開く・書くは `openSysReqModal` ／ 全体は `showScreen(SR_SCREEN_KEY)` をそのまま使う。描くのは `updateMySrTab()`（読み込みのたびに呼ぶ）
 
-### 📊 マイページ【評価制度】（タブ `eval`・いちばん右）
+### 📊 マイページ【評価制度】（タブ `eval`・いちばん右）＝ 人事管理システム（KMT HR）へ渡す統計の元
 
-- 中身は **KMT 人事管理システムから設定する**（別のチャット「KMT HR system continuation」で作る）。いまは準備中の表示だけ
-- **描くのは `_myEvalHtml()`（中身）／`renderMyEvalPanel()`（タブを開いたとき）の1箇所だけ**、入れ物は `#myEvalPanel`（`mpPanel_eval`）。中身を差し替えるときはこの2つだけ直す
-- アップデートのお知らせ（`WHATS_NEW`）には出さない（そう頼まれた）
-- 番号は左から通し＝ 承認タブが出る人は「9. 評価制度」になる
+- 🔒 **公開するまでは管理者だけ＝ 見てよいかは `_evCanSee()` の1箇所**（`EV_ADMIN_ONLY` を false にすれば全員に出る）。管理者以外にはタブ自体を出さない
+- 🔕 **この関係のアップデートは `WHATS_NEW` に出さない**（そう頼まれた。バージョンの2か所だけ上げる）
+- **項目は人事管理システム（Supabase の別プロジェクト `kmt-hr-system`）の評価項目に合わせる＝ `EV_METRICS` / `EV_SECS` の1箇所だけ**
+  （`hr`＝人事管理システムの個人KPI（`kpis.name`）／`codes`＝ジョブディスクリプション（`jd_items.code`）／`lower`＝少ないほどよい）
+- **数え方は `_evCompute(d)` の1箇所だけ**（元データを読むのは `_evLoad(per)` の1箇所・期間ごとに1回）
+  - 新規決定・紹介・配属・退職＝ 月報の担当者別と同じ `_mrStaffValOf()`（手直しがあればそちら）／達成数＝ 紹介＋新規−退職
+  - 担当の支援人材＝ 人材の担当か所属機関のメイン・サブが本人で、期末に `_mrSupportAt()`
+  - 定期面談の実施率＝ 期間の定期面談の予定（担当ぶん）のうち、結び付いた面談記録に対応結果があるもの
+  - 面談記録・随時相談＝ `company_meetings.staff_name` ／更新の決定＝ `renewal_status_log.changed_by` ／決定報告＝ `decision_report_log.created_by`
+  - タスク＝ `task_requests`（期限か作成日が期間内・完了＝status 4以上）／期限超過＝ `staff_overdue_log` ／運用要領＝ 画面移動なしで合格した章
+  - 名前くらべは `_renSameName()` / `_renHasName()`（名字だけでも合う）
+- 期間は `_evPeriods()`（今月・先月・今の半期・前の半期・年度。名前は人事管理システムと同じ「2026下期」「2026年度」）
+- **［人事管理システムへ保存］＝ `saveEvStatsToHr()` → `hr_eval_stats`（期間 × 人で1行・`period,user_id` で upsert＝`SB_UPSERT_KEYS`）**。人事管理システムはこの表を読んで評価に使う（読み取り側はまだ作っていない）
+- 描くのは `renderMyEvalPanel()` / `_evRender()`、入れ物は `#evWrap`（`#myEvalPanel` の中）
 
 ### 🎨 マイページ【在留期限アラート】の見た目（ver.20261028.10）
 
