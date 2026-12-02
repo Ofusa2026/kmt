@@ -6819,6 +6819,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - KPI は `loadSalesKpi()` / `renderSalesKpi()`＝ 期間は評価制度と同じ `_evPeriods()`。営業＝その期間に足した行／獲得＝そのうち求人案件にした行（か状態が獲得）／決定報告＝ `decision_report_log` の営業担当か提案した人（`_skDrHit()`）
 
 - 1マスの中身は **`_slCellHtml(r, k)` の1箇所だけ**＝ 【URL】は書いた URL を押せるリンクで出す（`_slUrlViewHtml()`。押せる形にするのは `_slHref()`＝ http が無ければ https:// を付ける）。空いているところを押すと書く欄になる（`_slUrlEdit` / `_slUrlBlur`）
+- 🏷 【分野・職種】＝ 分野は選択式（求人の【分野】と同じ `JP_INDUSTRY_OPTS`。前の値は「（今の値）」で残す）＋ その下に職種の詳細を手入力（**`sales_leads.job_type`**）。求人案件にするとき職種にそのまま入る
 - 📎 【進捗】の下に添付＝ **`sales_leads.attachments`**（[{url,name,size,mimeType,at,by}]）。入れるのは `slAttAdd()`（チャットの添付と同じドライブ＝ `_uploadReceiptToDrive`）、外すのは `slAttRemove()`（ドライブのファイルは残る）
 - 💼 ［求人・売上見込みに］は、求人登録の必須（所属機関・区分・求人受付日・新規/既存・営業担当・募集人数）をその場で入れてから作る＝ **入れる欄は `SL_JOB_FIELDS` の1箇所だけ**（画面は `_slJobFormHtml()`）。所属機関が空なら会社名で見込みの所属機関も作る
 ### 📊 評価制度の成果のための入力（ver.20261202.10 ／ 人事管理システムの `eval_stats` が数える元）
