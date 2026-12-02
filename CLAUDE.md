@@ -6806,3 +6806,17 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 
 - `openCompanyChatFromModal()` の1箇所（⚠️ `startCompanyChat()` はチャット画面の別の関数）＝ 企業チャットは `_ensureCompanyRoomId()`（無ければ作る）、開くのは `_pendingChatRoomId` → `showScreen('chat')`。直した内容があれば先に `promptSaveModal`。フッターの並びは 💾保存 → 💬チャット開始 → 閉じる（外国人材と同じ）
 - ⚡ 自分の依頼が「依頼者確認」で未確認のあいだは、マイページのタブの文字を赤く点滅（`_mySrLabelHtml()`／判定は `_srAlertKinds()` の 'confirm' をそのまま使う `_mySrNeedConfirm()`）。［✅ 確認しました］で止まる
+
+### 📊 評価制度の成果のための入力（ver.20261202.10 ／ 人事管理システムの `eval_stats` が数える元）
+
+- ⚠️ **評価の点・ランク・フィードバックは業務管理のDBに保存しない**（RLSが無いため。点は人事管理側だけで付ける）。`eval_stats` の今の列名は変えない
+- 🏢 **求人案件の必須＝ `JP_EVAL_REQUIRED` の1箇所だけ**（所属機関・求人受付日 `reception_date`・新規企業／既存企業 `company_kind`・営業担当・募集人数・区分）。止めるのは `_jpEvalRequireOk()`（新規・保存の両方）。
+  所属機関を選ぶと `_jpEvalDefaultsFromCompany()` が空の欄だけ入れる（営業担当＝メイン担当／所属機関が active なら既存企業・それ以外は新規企業。`allCompanies` に status が無ければ読み直す）
+- 📋 **決定報告の【営業担当】【提案した人】＝ `drEvalStaffFieldHtml(type)` ／ 読むのは `drEvalValues()` ／ 止めるのは `drEvalRequire()` の1組だけ**（3フォームとも必須・選択肢は有効なユーザー全員）。
+  控え `decision_report_log` の `sales_staff` / `proposer` / `company_kind` / `job_src_row` に入る（`_saveDecisionReportLog`）。候補者から自動入力すると `_drEvalFromCandidate()` が紐付いた求人の営業担当と提案した人（紐付けの created_by）を入れる
+- 💼 **面談記録の【営業（新規）】【営業（既存）】＝ `MEETING_KINDS` の `sales`**（人材・状態の欄は出さない。所属機関の欄 `mfg_co`）。入口は所属機関の画面の［＋ 営業の記録］（`openMeetingForm(null,{sales:true})`＝所属機関なしで開ける）。
+  **見込みの所属機関を作るのは `meetingNewProspect()` の1箇所だけ**＝ `status='見込み'`・`found_by`／`found_at`＝自分・今日・`main_staff`＝自分（同じ名前があれば先にたずねる）
+- 🎯 **内定日 `candidate_job_progress.naitei_at` を入れる・消すのは `_syncCandidateStatus()` の1箇所だけ**（内定になった紐付けだけ今日／内定から戻すと空。紐付けを新しく作るとき内定なら今日）
+- 👤 **登録した人 `created_by` を自動で入れる表は `SB_CREATED_BY_TABLES`（candidates・sending_orgs）の1箇所だけ**（`_sbFetchOne` の POST。ログインしていない外部フォームでは入れない）
+- ✅ **監査の改善の［部長確認］＝ `_regImpApproveHtml()` / `regImpApprove()` の1組だけ**（完了の行だけ・押せるのは管理者・取り消しも可）。完了でなくなったら保存で外す（`saveRegImp`）
+- 🌏 **ユーザーの【担当する国（評価）】＝ `users.eval_country`**（ユーザー設定・管理者だけ。選択肢は `CAND_NATIONALITIES`）
