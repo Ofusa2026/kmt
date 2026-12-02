@@ -6810,7 +6810,8 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 ### 💼 営業（左メニュー【営業】＝ ① 新規営業 `SL_SCREEN_KEY`＝`sales_leads` ／ ② KPI `SK_SCREEN_KEY`＝`sales_kpi`）
 
 - 実体は **`sales_leads`**（1行＝ 営業先1社。`owner`＝だれのリストか・`status`＝営業中／獲得／見送り・`company_id`・`job_src_row`）。論理削除＝ `SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方、`owner` は `SB_STAFF_COLS`
-- **列は `SL_COLS`、状態は `SL_STATUSES` の1箇所だけ**。担当のタブは `_slOwners()`（自分＋営業チーム＋リストがある人）／［全員］
+- **列（`w`＝幅の割合。表は横幅いっぱい・`table-layout:fixed`＝1画面に収める）は `SL_COLS`、状態は `SL_STATUSES` の1箇所だけ**
+- 👤 **担当のタブは `_slOwners()` の1箇所だけ**＝ 基本の `SL_OWNERS_DEFAULT`（蛭田・高村・ナム・ファウザン）＋［＋ 担当を追加］（`slAddOwner()`）で足した人（`app_settings.sales_lead_owners`）＋ もうリストがある人／［全員］
 - 欄は押してそのまま書ける＝ 離れたら `slSaveCell()` がその1列だけ PATCH（書くのは `_slPatch()` の1箇所）
 - ［所属機関に登録］＝ `slMakeCompany()`（見込み・found_by・メイン担当＝リストの担当。同じ名前があれば先にたずねる）／
   ［求人案件・売上見込みにする］＝ `slMakeJob()`（job_progress を1件＝ 営業担当・新規企業・受付日今日・詳細確認中・source `sales_lead`。売上見込みは求人案件を見るのでそちらにも出る）→ 行は「獲得」。

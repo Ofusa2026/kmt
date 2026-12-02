@@ -58745,18 +58745,19 @@ function printCompanyCalendar(){
 // ==============================
 const SL_SCREEN_KEY = 'sales_leads';
 const SK_SCREEN_KEY = 'sales_kpi';
-const SL_COLS = [
-  { k:'no',           l:'No.',             w:48 },
-  { k:'field',        l:'分野',            w:100 },
-  { k:'company_name', l:'会社名',          w:160 },
-  { k:'address',      l:'住所',            w:180 },
-  { k:'phone',        l:'電話番号 / 連絡先', w:130 },
-  { k:'url',          l:'URL',             w:150 },
-  { k:'service',      l:'サービス内容',     w:160 },
-  { k:'contact_dept', l:'担当者事業部',     w:100 },
-  { k:'contact_name', l:'担当者名',        w:90 },
-  { k:'progress',     l:'進捗',            w:380 },
+const SL_COLS = [   // w＝幅の割合（表は画面の横幅いっぱい・table-layout:fixed）
+  { k:'no',           l:'No.',          w:3 },
+  { k:'field',        l:'分野',         w:6 },
+  { k:'company_name', l:'会社名',       w:10 },
+  { k:'address',      l:'住所',         w:10 },
+  { k:'phone',        l:'電話・連絡先',  w:8 },
+  { k:'url',          l:'URL',          w:8 },
+  { k:'service',      l:'サービス内容',  w:10 },
+  { k:'contact_dept', l:'担当者事業部',  w:6 },
+  { k:'contact_name', l:'担当者名',     w:6 },
+  { k:'progress',     l:'進捗',         w:23 },
 ];
+const SL_ACT_W = 10;   // 状態・紐付けの列
 const SL_STATUSES = [
   { v:'営業中', bg:'#fff',     fg:'#1e3a5f', line:'#cbd5e1' },
   { v:'獲得',   bg:'#ecfdf5', fg:'#047857', line:'#6ee7b7' },
@@ -58766,15 +58767,43 @@ const SL_STATUS_DEF = '営業中';
 let _sl = { owner:'', rows:[], q:'', st:'' };
 
 function _slStatus(v){ return SL_STATUSES.find(s => s.v === v) || SL_STATUSES[0]; }
-/* リストを持てる担当＝ 営業チームの人＋もうリストがある人＋自分 */
+/* 👤 営業リストの担当（タブ）＝ 基本の4人 SL_OWNERS_DEFAULT ＋ ［＋ 担当を追加］で足した人（app_settings.sales_lead_owners）
+   ＋ もうリストがある人。並べるのは _slOwners() の1箇所だけ */
+const SL_OWNERS_DEFAULT = ['蛭田', '高村', 'ナム', 'ファウザン'];
+const SL_OWNERS_KEY = 'sales_lead_owners';
+let _slExtraOwners = [];
 function _slOwners(){
-  const me = _curUserName();
   const set = [];
-  const add = n => { n = String(n || '').trim(); if (n && !set.some(x => _renSameName(x, n))) set.push(n); };
-  add(me);
-  (allUsers || []).filter(u => u && u.is_active !== false && u.team === '営業').forEach(u => add(u.name));
+  const add = n => { n = staffFullName(String(n || '').trim()); if (n && !set.some(x => _renSameName(x, n))) set.push(n); };
+  SL_OWNERS_DEFAULT.forEach(add);
+  _slExtraOwners.forEach(add);
   (_sl.rows || []).forEach(r => add(r.owner));
   return set;
+}
+async function _slLoadOwners(){
+  try {
+    const r = await sbFetch('app_settings?select=value&key=eq.' + SL_OWNERS_KEY);
+    const v = r && r[0] && r[0].value; _slExtraOwners = v ? (JSON.parse(v) || []) : [];
+  } catch(e) { _slExtraOwners = []; }
+}
+async function slAddOwner(){
+  const now = _slOwners();
+  const cand = (allUsers || []).filter(u => u && u.name && u.is_active !== false && !now.some(x => _renSameName(x, u.name)))
+    .sort((a, b) => String(a.team || '').localeCompare(String(b.team || ''), 'ja') || String(a.name).localeCompare(String(b.name), 'ja'));
+  const html = '<div style="font-size:12.5px;margin-bottom:6px;">営業リストのタブを足す人を選んでください。</div>'
+    + '<select id="slOwnerPick" class="form-input" style="width:100%;"><option value="">-- 選択してください --</option>'
+    + cand.map(u => '<option value="' + esc(u.name) + '">' + esc(u.name) + (u.team ? '（' + esc(u.team) + '）' : '') + '</option>').join('') + '</select>';
+  const pick = await askChoice('担当を追加', html, [{ k:'ok', label:'追加する', primary:true }, { k:'no', label:'やめる' }]);
+  if (pick !== 'ok') return;
+  const nm = document.getElementById('slOwnerPick')?.value;
+  if (!nm) { showToast('担当を選んでください', 'error'); return; }
+  const next = _slExtraOwners.concat([nm]);
+  try {
+    await sbFetch('app_settings', { method:'POST', prefer:'return=minimal,resolution=merge-duplicates', body: JSON.stringify({ key: SL_OWNERS_KEY, value: JSON.stringify(next) }) });
+    _slExtraOwners = next; _sl.owner = nm;
+    renderSlTabs(); renderSlTable();
+    showToast('✅ ' + nm + ' のタブを足しました', 'success');
+  } catch(e) { showToast('追加できませんでした: ' + e.message, 'error'); }
 }
 
 function buildSalesLeadsScreen(){
@@ -58783,23 +58812,21 @@ function buildSalesLeadsScreen(){
 #slWrap .sl-tabs button{border:1px solid #8ec5ef;background:#fff;color:var(--txt);border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
 #slWrap .sl-tabs button.on{background:#e6f2fc;border-color:#4479B0;}
 #slWrap .sl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
-#slWrap table{border-collapse:separate;border-spacing:0;font-size:12.5px;background:#fff;}
-#slWrap th{position:sticky;top:0;z-index:2;background:var(--bar-grad-v);color:#fff;font-weight:700;text-align:left;padding:7px 8px;border-right:1px solid rgba(255,255,255,.35);white-space:nowrap;}
+#slWrap table{border-collapse:separate;border-spacing:0;font-size:11.5px;background:#fff;width:100%;table-layout:fixed;}
+#slWrap th{position:sticky;top:0;z-index:2;background:var(--bar-grad-v);color:#fff;font-weight:700;text-align:left;padding:5px 4px;border-right:1px solid rgba(255,255,255,.35);font-size:11px;line-height:1.3;overflow-wrap:anywhere;}
 #slWrap td{border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7;vertical-align:top;padding:0;}
-#slWrap td textarea{width:100%;border:none;background:transparent;resize:none;font:inherit;color:inherit;padding:7px 8px;line-height:1.55;min-height:34px;overflow:hidden;box-sizing:border-box;}
+#slWrap td textarea{width:100%;border:none;background:transparent;resize:none;font:inherit;color:inherit;padding:4px 4px;line-height:1.45;min-height:26px;overflow:hidden;box-sizing:border-box;word-break:break-all;}
 #slWrap td textarea:focus{outline:2px solid #8ec5ef;background:#fffef5;}
 #slWrap tr.st-miokuri td{background:#e5e7eb;color:#4b5563;}
 #slWrap tr.st-kakutoku td{background:#f0fdf4;}
-#slWrap .sl-act{padding:6px 8px;display:flex;flex-direction:column;gap:4px;min-width:150px;}
-#slWrap .sl-act button{font-size:11px;padding:4px 8px;}
-#slWrap .sl-link{font-size:11.5px;color:#1a56db;cursor:pointer;text-decoration:underline;}
+#slWrap .sl-act{padding:4px;display:flex;flex-direction:column;gap:3px;}
+#slWrap .sl-act button{font-size:10.5px;padding:2px 4px;line-height:1.3;white-space:normal;}
+#slWrap .sl-act select{font-size:11px;padding:1px 4px;height:auto;}
+#slWrap .sl-link{font-size:10.5px;color:#1a56db;cursor:pointer;text-decoration:underline;word-break:break-all;line-height:1.3;}
 </style>
 <div id="slWrap">
-  <div class="mr-note" style="font-size:11.5px;color:#64748b;line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:10px;">
-    担当ごとに営業リストを作れます。欄を押してそのまま書くと自動で保存されます。
-    ［所属機関に登録］で見込みの所属機関に、［求人案件・売上見込みにする］で求人案件（売上見込みの一覧にも出ます）を作って、この行と紐付けます。
-  </div>
-  <div class="sl-tabs" id="slTabs"></div>
+  <div style="font-size:11px;color:#64748b;margin-bottom:6px;">欄を押してそのまま書くと自動で保存されます。［求人・売上見込みに］で求人案件を作ると、売上見込みの一覧にも出ます。</div>
+  <div style="display:flex;gap:6px;align-items:flex-start;"><div class="sl-tabs" id="slTabs" style="flex:1;"></div><button class="btn btn-outline" style="font-size:12px;padding:5px 10px;white-space:nowrap;" onclick="slAddOwner()">＋ 担当を追加</button></div>
   <div class="sl-bar">
     <button class="btn btn-primary" onclick="slAddRow()">＋ 行を追加</button>
     <input class="form-input" id="slQ" placeholder="会社名・住所・進捗などで検索" style="width:260px;" oninput="_sl.q=this.value;renderSlTable()">
@@ -58808,7 +58835,7 @@ function buildSalesLeadsScreen(){
     </select>
     <span id="slCount" style="font-size:12px;color:#64748b;"></span>
   </div>
-  <div id="slTableBox" style="overflow:auto;max-height:calc(100vh - 260px);border:1px solid #e2e8f0;border-radius:8px;"></div>
+  <div id="slTableBox" style="overflow-y:auto;max-height:calc(100vh - 250px);border:1px solid #e2e8f0;border-radius:8px;"></div>
 </div>`;
 }
 
@@ -58817,9 +58844,10 @@ async function loadSalesLeads(){
     try { allUsers = await sbFetch('users?select=id,name,team,is_active,role&order=name.asc') || []; } catch(e) {}
   }
   try { await ensureCompaniesLoaded(); } catch(e) {}
+  await _slLoadOwners();
   try { _sl.rows = await sbFetch('sales_leads?select=*&order=owner.asc,no.asc,created_at.asc') || []; }
   catch(e) { _sl.rows = []; showToast('営業リストを読めませんでした: ' + e.message, 'error'); }
-  if (!_sl.owner) _sl.owner = _curUserName() || '*';
+  if (!_sl.owner) { const me = _curUserName(); _sl.owner = _slOwners().find(o => _renSameName(o, me)) || _slOwners()[0] || '*'; }
   renderSlTabs(); renderSlTable();
 }
 
@@ -58854,28 +58882,29 @@ function renderSlTable(){
   if (cnt) cnt.textContent = list.length + '件（獲得 ' + list.filter(r => r.status === '獲得').length + '件）';
   if (!list.length) { box.innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;">まだ行がありません。［＋ 行を追加］から書けます。</div>'; return; }
   // 状態・紐付けの列は No. のすぐ右（横にスクロールしなくても押せるように）
-  const ths = SL_COLS.map(c => '<th style="min-width:' + c.w + 'px;">' + esc(c.l) + '</th>');
+  const ths = SL_COLS.map(c => '<th>' + esc(c.l) + '</th>');
   ths.splice(1, 0, '<th>状態・紐付け</th>');
-  const head = (all ? '<th style="width:80px;">担当</th>' : '') + ths.join('');
+  const cg = '<colgroup>' + (all ? '<col style="width:6%">' : '') + SL_COLS.map((c, i) => (i === 1 ? '<col style="width:' + SL_ACT_W + '%">' : '') + '<col style="width:' + c.w + '%">').join('') + '</colgroup>';
+  const head = (all ? '<th>担当</th>' : '') + ths.join('');
   const body = list.map(r => {
     const st = _slStatus(r.status);
     const cls = r.status === '見送り' ? 'st-miokuri' : r.status === '獲得' ? 'st-kakutoku' : '';
-    const tds = SL_COLS.map(c => '<td style="min-width:' + c.w + 'px;"><textarea rows="1" data-slid="' + r.id + '" data-k="' + c.k + '" onfocus="this.dataset.o=this.value" oninput="_slFit(this)" onchange="slSaveCell(this)">' + esc(r[c.k] == null ? '' : r[c.k]) + '</textarea></td>');
+    const tds = SL_COLS.map(c => '<td><textarea rows="1" data-slid="' + r.id + '" data-k="' + c.k + '" onfocus="this.dataset.o=this.value" oninput="_slFit(this)" onchange="slSaveCell(this)">' + esc(r[c.k] == null ? '' : r[c.k]) + '</textarea></td>');
     const co = r.company_id && (allCompanies || []).find(x => x.id === r.company_id);
     const job = r.job_src_row != null;
     const act = '<div class="sl-act">'
       + '<select class="form-input" style="font-size:11.5px;padding:3px 6px;background:' + st.bg + ';border-color:' + st.line + ';color:' + st.fg + ';" onchange="slSetStatus(\'' + r.id + '\', this.value)">'
       + SL_STATUSES.map(s => '<option' + (s.v === (r.status || SL_STATUS_DEF) ? ' selected' : '') + '>' + s.v + '</option>').join('') + '</select>'
       + (r.company_id ? '<span class="sl-link" onclick="openCompanyModal(\'' + r.company_id + '\')">🏢 ' + esc(co ? ((co.folder_no ? co.folder_no + ' ' : '') + co.name) : '所属機関を開く') + '</span>'
-                      : '<button class="btn btn-outline" onclick="slMakeCompany(\'' + r.id + '\')">所属機関に登録</button>')
-      + (job ? '<span class="sl-link" onclick="openJobProgressDetail(' + Number(r.job_src_row) + ')">💼 求人案件 ' + esc(r._jobCode || ('No.' + r.job_src_row)) + '</span>'
-             : '<button class="btn btn-primary" onclick="slMakeJob(\'' + r.id + '\')">求人案件・売上見込みにする</button>')
-      + '<button class="btn btn-outline" style="color:#b91c1c;border-color:#fecaca;" onclick="slDelete(\'' + r.id + '\')">削除</button>'
+                      : '<button class="btn btn-outline" onclick="slMakeCompany(\'' + r.id + '\')" title="見込みの所属機関として登録">所属機関に登録</button>')
+      + (job ? '<span class="sl-link" onclick="openJobProgressDetail(' + Number(r.job_src_row) + ')">💼 求人 ' + esc(r._jobCode || ('No.' + r.job_src_row)) + '</span>'
+             : '<button class="btn btn-primary" onclick="slMakeJob(\'' + r.id + '\')" title="求人案件を作る（売上見込みの一覧にも出ます）">求人・売上見込みに</button>')
+      + '<button class="btn btn-outline" style="color:#b91c1c;border-color:#fecaca;" onclick="slDelete(\'' + r.id + '\')">🗑 削除</button>'
       + '</div>';
     tds.splice(1, 0, '<td>' + act + '</td>');
-    return '<tr class="' + cls + '">' + (all ? '<td style="padding:7px 8px;white-space:nowrap;">' + esc(r.owner || '') + '</td>' : '') + tds.join('') + '</tr>';
+    return '<tr class="' + cls + '">' + (all ? '<td style="padding:4px;font-size:11px;">' + esc(r.owner || '') + '</td>' : '') + tds.join('') + '</tr>';
   }).join('');
-  box.innerHTML = '<table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+  box.innerHTML = '<table>' + cg + '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
   box.querySelectorAll('textarea').forEach(_slFit);
   _slLoadJobCodes(list);
 }
@@ -84589,7 +84618,7 @@ function _doForceReloadNow() {
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
   { version:'ver.20261202.12', date:'2026-12-02', notify:true, screens:['sales_leads','sales_kpi'], items:[
-    { t:'左メニューに【営業】ができました。【新規営業】では担当ごとに営業リスト（分野・会社名・住所・連絡先・URL・サービス内容・担当者・進捗）を作れます。欄を押してそのまま書くと自動で保存されます', s:['sales_leads'] },
+    { t:'左メニューに【営業】ができました。【新規営業】では担当ごとに営業リスト（分野・会社名・住所・連絡先・URL・サービス内容・担当者・進捗）を作れます（蛭田・高村・ナム・ファウザン。［＋ 担当を追加］で増やせます）。欄を押してそのまま書くと自動で保存されます', s:['sales_leads'] },
     { t:'営業リストの行から［所属機関に登録］（見込みの所属機関として登録）と［求人案件・売上見込みにする］（求人案件を作って売上見込みの一覧にも出す）ができます。求人案件にした行は「獲得」になります', s:['sales_leads'] },
     { t:'【KPI】では担当ごとに、営業した数・獲得した数・獲得率・決定報告の数（新規企業／既存企業）と、決定報告の一覧を期間ごとに見られます', s:['sales_kpi'] },
   ]},
