@@ -6807,6 +6807,16 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - `openCompanyChatFromModal()` の1箇所（⚠️ `startCompanyChat()` はチャット画面の別の関数）＝ 企業チャットは `_ensureCompanyRoomId()`（無ければ作る）、開くのは `_pendingChatRoomId` → `showScreen('chat')`。直した内容があれば先に `promptSaveModal`。フッターの並びは 💾保存 → 💬チャット開始 → 閉じる（外国人材と同じ）
 - ⚡ 自分の依頼が「依頼者確認」で未確認のあいだは、マイページのタブの文字を赤く点滅（`_mySrLabelHtml()`／判定は `_srAlertKinds()` の 'confirm' をそのまま使う `_mySrNeedConfirm()`）。［✅ 確認しました］で止まる
 
+### 💼 営業（左メニュー【営業】＝ ① 新規営業 `SL_SCREEN_KEY`＝`sales_leads` ／ ② KPI `SK_SCREEN_KEY`＝`sales_kpi`）
+
+- 実体は **`sales_leads`**（1行＝ 営業先1社。`owner`＝だれのリストか・`status`＝営業中／獲得／見送り・`company_id`・`job_src_row`）。論理削除＝ `SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方、`owner` は `SB_STAFF_COLS`
+- **列は `SL_COLS`、状態は `SL_STATUSES` の1箇所だけ**。担当のタブは `_slOwners()`（自分＋営業チーム＋リストがある人）／［全員］
+- 欄は押してそのまま書ける＝ 離れたら `slSaveCell()` がその1列だけ PATCH（書くのは `_slPatch()` の1箇所）
+- ［所属機関に登録］＝ `slMakeCompany()`（見込み・found_by・メイン担当＝リストの担当。同じ名前があれば先にたずねる）／
+  ［求人案件・売上見込みにする］＝ `slMakeJob()`（job_progress を1件＝ 営業担当・新規企業・受付日今日・詳細確認中・source `sales_lead`。売上見込みは求人案件を見るのでそちらにも出る）→ 行は「獲得」。
+  あとから所属機関を登録したら、その求人案件にも所属機関を入れる（`_slJobCompany()`）
+- KPI は `loadSalesKpi()` / `renderSalesKpi()`＝ 期間は評価制度と同じ `_evPeriods()`。営業＝その期間に足した行／獲得＝そのうち求人案件にした行（か状態が獲得）／決定報告＝ `decision_report_log` の営業担当か提案した人（`_skDrHit()`）
+
 ### 📊 評価制度の成果のための入力（ver.20261202.10 ／ 人事管理システムの `eval_stats` が数える元）
 
 - ⚠️ **評価の点・ランク・フィードバックは業務管理のDBに保存しない**（RLSが無いため。点は人事管理側だけで付ける）。`eval_stats` の今の列名は変えない
