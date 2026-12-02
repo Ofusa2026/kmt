@@ -6790,7 +6790,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
   - 面談記録・随時相談＝ `company_meetings.staff_name` ／更新の決定＝ `renewal_status_log.changed_by` ／決定報告＝ `decision_report_log.created_by`
   - タスク＝ `task_requests`（期限か作成日が期間内・完了＝status 4以上）／期限超過＝ `staff_overdue_log` ／運用要領＝ 画面移動なしで合格した章
   - 名前くらべは `_renSameName()` / `_renHasName()`（名字だけでも合う）
-- 期間は `_evPeriods()`（今月・先月・今の半期・前の半期・年度。名前は人事管理システムと同じ「2026下期」「2026年度」）
+- 期間は `_evPeriods()` の1箇所だけ（今月・先月・今の半期・前の半期・年度。**暦の年＝ 上期 1〜6月／下期 7〜12月／年度 1〜12月**＝ 2026/12/02 に4月はじまりから変えた。名前は人事管理システムと同じ「2026下期」「2026年度」）
 - **［人事管理システムへ保存］＝ `saveEvStatsToHr()` → `hr_eval_stats`（期間 × 人で1行・`period,user_id` で upsert＝`SB_UPSERT_KEYS`）**。人事管理システムはこの表を読んで評価に使う（読み取り側はまだ作っていない）
 - 描くのは `renderMyEvalPanel()` / `_evRender()`、入れ物は `#evWrap`（`#myEvalPanel` の中）
 
