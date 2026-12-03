@@ -3955,6 +3955,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   一覧の欄は `empFixCellHtml(w, k)`（その場で保存＝ 書くのは `empFixSet()` / `empFixSaveNote()` の2つだけ。「なし」・未選択にすると修正内容は空にする）、
   人材詳細の欄は `empFixFieldHtml(w, k)`（💾保存で `empFixFormValues(k)`＝ 値を変えたときだけ だれが・いつ を入れ直す。開いたときの値は隠しの欄の `data-orig`）
 - 🧹 **【現在の段階】の列は、いま出ている人のだれにも書かれていなければ列ごと出さない**（`renderCvList` の `showStage`）
+- 🔍 **更新状況・認定・変更状況の一覧の［表示の大きさ］つまみ・［幅に合わせる］・↔ 左右に動かすバー（◀ ▶）＝ 2つの違いは `WS_LIST_ZOOM` の1箇所だけ**（範囲は求人管理と同じ `JP_LIST_ZOOM`）。
+  つまみの行は `_wsListToolHtml(k)`（絞り込みの行の下・貼り付けの中）、zoom を掛けるのは一覧の中身の `data-minw` の箱（＝ `_gridMinW()` の幅）、描いたあとは `_wsListAfterRender(k)`、動かすのは `setWsListZoom()` / `wsListZoomFit()`。
+  ％は `localStorage`（`kmt_ws_zoom_<k>_<user_id>`）。⚠️ 2つの一覧の枠は `data-full-nozoom`＝ ⛶ 全画面の自動縮小（`_fullFit`）とぶつからないよう、全画面でも［幅に合わせる］で合わせる
 - 📐 **更新状況・認定・変更状況の一覧は、中身を「列の幅の合計」の min-width の箱に入れる＝ 幅を出すのは `_gridMinW(cols, gap, padX)` の1箇所だけ**（入れないと右端の列が色の帯・行からはみ出して切れる。2026/12/01 に実際に切れた）
 
 ### 📖 外国人材の【⑥ 使い方】タブ（`wsTab_guide`）
