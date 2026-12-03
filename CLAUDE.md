@@ -6342,6 +6342,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 
 ### 💰 売上管理 月別シートの合計行
 
+- 🏛️ **請求法人が大房行政書士法人の行＝ 申請費用・大房側請求（`_saleIsOfusaBill()`）。名前は `SALE_OFUSA_ENTITY` の1箇所、表示は `saleCorpDisp()`（企業の請求法人より先に見る）**。決定報告から入れるとき `kmt_entity` にも入れる（`saveDecisionInitialFeeToSales` の申請費用／`linkIntroDecisionFromReport` の大房側請求）
 - 🔤 **見出しの【登録日】【企業名】【項目】を押すと並べ替え（もう一度で逆順）＝ 列とくらべる値は `SALE_SORTS` の1箇所だけ**（状態は `_saleSort`・key 空＝読み込んだときの並び。並べるのは `_saleSorted()`＝ 空は最後。項目は `SALE_ITEM_OPTS` の並び順）
 - 📅 **いちばん左の【登録日】＝ `created_at`。並べ方は `_saleRegSort()` の1箇所だけ**（登録の古い順＝ 新しい行はいちばん下。同じ時刻なら企業番号順）。
   配属後請求のタブも同じ向き（`order=created_at.asc`）
