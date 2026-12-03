@@ -4396,7 +4396,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - 認定＋受入経験なし＝ 送り出し機関
 - KMT案件＝ `DR_KMT_REQUIRED`（`when` / `ok` 付き）→ `drKmtRequire()`。支援委託費は欄が出ているときだけ（申請費用のとき＝支援なしは `getDecisionData()` が `'0'` で送る）
 - 他社支援・企業単独＝［📥 大房側へ依頼］の入口で `drOfusaRequire(kind)`（［📋 決定報告を作成］は今までどおり止めない）
-- 赤く囲んで知らせるのは `drRequireRun(list)` の1箇所（ラベルの印は `DR_REQ_ALL` / `DR_REQ_CHG` / `DR_REQ_SSW`）
+- 赤く囲んで知らせるのは `drRequireRun(list, msg)` の1箇所（ラベルの印は `DR_REQ_ALL` / `DR_REQ_CHG` / `DR_REQ_SSW`）
+- 💴 **金額の欄に「.」（。．も）が入っていたら送信を止める＝ `drMoneyDotRequire(kind)` の1箇所だけ**（3フォームの送信の入口＝ `sendKmtDecisionAll` / `sendIntroDecisionAll` / `sendDecisionFormToOfusa`）。
+  見るのはそのフォーム（`DR_MONEY_DOT_PREFIX`）の見えている金額の欄（`_moneyOn` か id が `MONEY_ID_RE`）。万円で入れる欄（`sl_initial_fee`）は小数がありうるので `DR_MONEY_DOT_SKIP` で外す
+  - > ⚠️ **過去の事故**（2026/12/03）: 「50,000円」を「50.000円」と入れていて、`parseInt` で 50円として売上に入った
 - 🌏 **送り出し機関の欄は `sendOrgFieldHtml(prefix)`、読むのは `sendOrgValue(prefix)` の1箇所**（`{name,country,address,tel}`／使わない＝ `{not_used:true}`／空＝ null）。
   他社支援・企業単独は大房の `intake_requests.senddashi_org` に、KMT案件はスプレッドシートに列が無いのでコメントに入れる（`sendOrgText()`）
 - 他社支援・企業単独は `intake_requests.current_stay_period` にも現在の在留期間を入れる（2026/11/20 に大房DBで列の実在を確かめた）
