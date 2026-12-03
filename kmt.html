@@ -85008,9 +85008,6 @@ function _doForceReloadNow() {
 // 新しい変更をリリースしたら、配列の先頭に {version,date,notify,items:[...]} を追加。
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
-  { version:'ver.20261203.7', date:'2026-12-03', notify:true, screens:['decision_report'], items:[
-    '決定報告の金額の欄に「.」が入っていると、送信の前に止めて知らせるようにしました（「50.000円」と入れると50円で売上に入ってしまうため。区切りは「,」で 50,000 と入れてください）',
-  ]},
   { version:'ver.20261203.4', date:'2026-12-03', notify:true, screens:['jobs'], items:[
     '求人案件の【募集状況】で、担当が空のインドネシアの行に、レシカ → シスカ → リアン の順で担当が自動で入るようにしました（一覧の頭文字も レ・シ・リ になります。保存すると記録されます）',
   ]},
