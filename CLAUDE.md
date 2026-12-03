@@ -6417,6 +6417,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 返金額の自動計算は **`rdfRecalc()` の1箇所だけ**＝ ① もとの金額 ÷ 2 ／ ② 月額（`fmUnitOf()` から）× 未経過の月数（退職した月の次の月〜前払いのおわりの月）／③ もとの金額。あとから手で直せる
 - もとの金額は売上の行（`sales_forecast`。人材名・備考に名前がある行）から選べる（`sale_id` で結び付く）
 - 一覧の進み具合はその場で切り替え（`refundQuickSet()`。返金済み／補填完了にすると日付・名前も入る）。モーダルは手動保存（`_manualSave.refundModal` ／ 接頭辞 `rdf_` ／ `sm_refund`）、保存できたら閉じる
+- 🔤 **一覧の見出しの【登録日】【発生日】を押すと並べ替え（もう一度で逆順）＝ 列とくらべる値は `REFUND_SORTS` の1箇所だけ**（状態は `_refundUI.sort` / `.dir`・既定は登録日の新しい順。並べるのは `_refundSorted()`＝ 空の発生日は向きにかかわらず最後）
 - 一覧の絞り込みに 返金／補填（**`REFUND_HD_FILTERS` の1箇所**。返金＝ `_refundIsRefund()`／補填＝ ③で補填）
 - 🔒 **返金先の口座＝ `sales_refund_accounts`（返金1件＝1行）。見られるのは入力した本人と経理担当（白井）だけ**
   - 表は RLS 有効・ポリシーなし＝ 公開キーから直接読めない。読み書きは DB の **`refund_account_get` / `refund_account_set` だけ**（見てよいかは DB の `_refund_acct_ok()`＝ 名前が「白井」で始まる人。⚠️ 画面の `FEE_LOCK_USERS` を変えたら DB も直す）
