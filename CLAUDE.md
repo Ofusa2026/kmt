@@ -3953,6 +3953,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - ⚠️ 更新の確認担当（`renewal_check_staff`）・現在の段階（`renewal_stage`）とは**別の列**
 - 📝 **雇用条件書の修正（あり／なし＋修正内容＋だれが・いつ）＝ 更新ぶん `workers.ren_doc_fix*`／認定・変更ぶん `workers.apply_doc_fix*` の別々の列。違いは `EMP_FIX_KINDS` の1箇所だけ**（ラベル・選択肢は `EMP_FIX_LABEL` / `EMP_FIX_OPTS`）。
   一覧の欄は `empFixCellHtml(w, k)`（その場で保存＝ 書くのは `empFixSet()` / `empFixSaveNote()` の2つだけ。「なし」・未選択にすると修正内容は空にする）、
+  一覧の修正内容の欄の右上の［⤢］＝ `openEmpFixNoteBig(k, id)`（大きな欄で書く。保存は `empFixBigSave()` → `empFixSaveNote()` の1箇所＝ 成否を返す）。
   人材詳細の欄は `empFixFieldHtml(w, k)`（💾保存で `empFixFormValues(k)`＝ 値を変えたときだけ だれが・いつ を入れ直す。開いたときの値は隠しの欄の `data-orig`）
 - 🧹 **【現在の段階】の列は、いま出ている人のだれにも書かれていなければ列ごと出さない**（`renderCvList` の `showStage`）
 - 🔍 **更新状況・認定・変更状況の一覧の［表示の大きさ］つまみ・［幅に合わせる］・↔ 左右に動かすバー（◀ ▶）＝ 2つの違いは `WS_LIST_ZOOM` の1箇所だけ**（範囲は求人管理と同じ `JP_LIST_ZOOM`）。
