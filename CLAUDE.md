@@ -6816,6 +6816,15 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - マイページのタブは絵文字なしの番号（`buildMyAccountScreen` の `_tn`＝出ているタブに左から通し）。`updateMySrTab()` はタブの文字を書き替えるとき番号を残す
 - 更新決定（`renCycle` / `renCycleAll`）・申請依頼まち（`renApply`）のマイページの帯も、色は冒頭の見出し（最初の `<b>`）だけ・文章は黒
 
+### ⚠️ 所属機関の③【対応記録】（`company_incidents` ／ タブ `incident`）
+
+- 所属機関のタブは ① 基本情報 → ② 契約・委託費 → ③ 対応記録 → ④ 決定報告履歴 → ⑤ 財務情報 → ⑥ その他情報（旧メモ）…＝ `switchCoTab` の tabs の並び。企業メモ（`co_company_note`）・企業ノートは③の中（保存は今までどおり所属機関の 💾）
+- 1行＝1件の相談・トラブル（`record_date`・`recorded_by`＝自動／`worker_ids`・`worker_names`・`all_workers`＝対象人材／`kind`／`content`／`impact`＝none・minus／`status`＝open・solved〈`solved_at/by`〉／`source`＝manual・chat ＋ `chat_room_id` / `chat_message_id`）。だれでも記録できる
+- **選択肢は `INC_KINDS` / `INC_IMPACTS` / `INC_STATUSES` の1箇所だけ**。トラブルかは `_incIsTrouble()`（`INC_TROUBLE_KINDS` か影響マイナス）
+- 記入フォームは `openIncidentForm(id, opt)` → `saveIncident()`（`#incModal`）。一覧は `loadCoIncidents()` / `renderCoIncidents()`、進捗の切り替えは `toggleIncidentStatus()`、削除は論理削除（`SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方）
+- 💬 チャットのメッセージの［対応記録に送る］（アイコンは `INC_CHAT_ICON`）＝ `sendMsgToIncident(messageId)`。所属機関が分かる部屋（`_incRoomCompanyId()`）だけ出す
+- 📊 評価制度の【対応記録】（`EV_METRICS` の inc*）＝ `_evCompute` の中の1箇所。担当＝ 所属機関のメイン・サブか対象人材の担当。担当自身が記録（`incSelf`）／他の担当が記録（`incOther`）を分けて出す（点を付けるのは人事管理側）
+
 ### 💬 所属機関の詳細の［チャット開始］
 
 - `openCompanyChatFromModal()` の1箇所（⚠️ `startCompanyChat()` はチャット画面の別の関数）＝ 企業チャットは `_ensureCompanyRoomId()`（無ければ作る）、開くのは `_pendingChatRoomId` → `showScreen('chat')`。直した内容があれば先に `promptSaveModal`。フッターの並びは 💾保存 → 💬チャット開始 → 閉じる（外国人材と同じ）
