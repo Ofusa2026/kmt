@@ -876,7 +876,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 | 発注書（内定後） | `candidate_job_progress.ofusa_intake_id` / `ofusa_sent_at` |
 | 求人案件 | `job_progress.ofusa_intake_id` / `ofusa_sent_at` / `ofusa_flag` |
 
-- 求人管理の上のタブは2つ（**`JP_BUCKETS` の1箇所**）＝ 💼 現在の求人 ／ 📦 過去の求人。
+- 求人管理の上のタブは3つ（**`JP_BUCKETS` の1箇所**）＝ ① 現在の求人 ／ ② アラート ／ ③ 過去の求人。
+  - 🔔 **② アラート（`JP_ALERT_BUCKET`）は案件の枠ではない**＝ 一覧（`#jpListWrap`）を隠して求人・候補者アラート（`#jpAlertWrap` の `#jobAlertArea`）を出す。出し分けは **`_jpApplyBucketView()` の1箇所**。
+    中身は今までの `computeJobAlerts()` / `renderJobAlerts()`（項目ごとにたたんだ1行＝ `<details>`、開いているものは `_jaOpen`）。件数はタブに出す（`updateJobAlertNavBadge()` → `_jaTotal`）。求人管理を開くと `loadJobAlerts()` が裏で読む
+  - 左メニューの「求人・候補者アラート」は外した（画面キー `job_alerts` は残してある）
   枠に入るかどうかは **`_jpInBucket()` の1箇所**
   - 📦 **過去に移る進捗は `JOB_PAST_STATUSES` の1箇所だけ**（停止・決定・募集停止＝変えたらすぐ過去）。
     判定は `jobProgBucket()`（売上見込みの現在／過去も同じ）。翌月から移す `JOB_PAST_NEXT_MONTH_STATUSES` はいま空
@@ -891,6 +894,13 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   **区分が【紹介案件】のときだけ出す**。開閉するidは `JP_INTRO_ONLY_BLOCKS` の1箇所にまとめてあり、
   `toggleJpOrgPicker()` が区分の変更で連動させる（登録支援機関検索もこの配列に入っている）
 - 発注書の対象ステータスは `OFUSA_ORDER_STATUSES`（内定・決定）。増やすときはここだけ直す
+
+### 📨 メール受信（左メニュー【求人・人材紹介】の① ／ 画面キー `mail_inbox`）
+
+- kmt@k-m-t.jp の Gmail のラベル【求人応募】（`MAIL_LABEL`）のメール＝ KMT WORK（求人サイト）の応募フォームから届くもの
+- 実体は **`mail_inbox`**（1行＝1通・一意は `gmail_id`）。**取り込むのは Google Apps Script（kmt@k-m-t.jp で動く `syncJobApplyMails`・5分ごとの時間トリガー）＝ このリポジトリには無い**
+  - ⚠️ GAS が書くのはメールの列（subject / body / received_at / from_addr …）だけ。**状況（`status`）・対応者（`handled_by/at`）・メモ（`memo`）は画面の列**＝ 取り込み直しても消えない
+- 本文から項目（求人コード・お名前・国籍・電話…）を読むのは **`_mailParse(body)` の1箇所だけ**。求人コード → 求人案件は `_mailJobOf()`。状況の選択肢は `MAIL_STATUSES`
 
 ### 🌏 一覧の国籍（求人管理リスト・売上見込み）
 
