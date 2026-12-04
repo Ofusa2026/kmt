@@ -57703,10 +57703,14 @@ const JP_EVAL_REQUIRED = [
    ＝ その3つは必須にせず、代わりに GLT担当（評価はGLT担当だけ）を必須にする。
    **いま必須の欄は `_jpEvalReqList()` の1箇所だけ**（保存の確認・欄の赤枠・ラベルの＊が同じものを見る） */
 const JP_EVAL_INTRO_SKIP = ['jpf_company_id', 'jpf_company_kind', 'jpf_sales_staff'];
+const JP_EVAL_NEW_CO = '新規企業';
 const JP_EVAL_INTRO_ADD = [{ id:'jpf_glt_staff', label:'GLT担当' }];
 function _jpEvalReqList() {
   const intro = (typeof _jpCaseIsIntro === 'function') && _jpCaseIsIntro();
-  return intro ? [...JP_EVAL_REQUIRED.filter(f => !JP_EVAL_INTRO_SKIP.includes(f.id)), ...JP_EVAL_INTRO_ADD] : JP_EVAL_REQUIRED;
+  if (intro) return [...JP_EVAL_REQUIRED.filter(f => !JP_EVAL_INTRO_SKIP.includes(f.id)), ...JP_EVAL_INTRO_ADD];
+  // 🆕 KMT案件でも【新規企業】のときは、まだ所属機関に登録されていない（ひも付けられない）＝ 所属機関は必須にしない
+  if (document.getElementById('jpf_company_kind')?.value === JP_EVAL_NEW_CO) return JP_EVAL_REQUIRED.filter(f => f.id !== 'jpf_company_id');
+  return JP_EVAL_REQUIRED;
 }
 // ラベルの＊（data-evreq="欄のid"）を、いま必須かどうかで出し入れする
 function _jpEvalStarSync() {
@@ -57868,7 +57872,7 @@ function initJpEmptyMarks() {
   if (!_jpEmptyMarkBound) {
     _jpEmptyMarkBound = true;
     ['input','change'].forEach(ev => document.addEventListener(ev, e => {
-      if (e.target?.id === 'jpf_kmt') { updateJpEmptyMarks(); return; }   // 区分を変えたら所属機関の必須が変わる
+      if (e.target?.id === 'jpf_kmt' || e.target?.id === 'jpf_company_kind') { updateJpEmptyMarks(); return; }   // 区分・新規/既存を変えたら所属機関の必須が変わる
       if (!e.target?.id || !JP_MARK_FIELDS().some(f => f.id === e.target.id)) return;
       e.target.classList.toggle('field-empty', String(e.target.value || '').trim() === '');
     }, true));
@@ -58644,7 +58648,7 @@ function _jpInfoTabHtml(r) {
   </div>
   <div class="jp-sticky-foot">
     ${r.src_row == null ? `
-      <span style="font-size:11px;color:var(--gray-400);">必須は「会社名・案件名」「区分」「進捗ステータス」と、評価に使う「所属機関」「求人受付日」「新規企業／既存企業」「営業担当」「募集人数」です（大房側案件は 所属機関・新規企業／既存企業・営業担当 の代わりに「GLT担当」）</span>
+      <span style="font-size:11px;color:var(--gray-400);">必須は「会社名・案件名」「区分」「進捗ステータス」と、評価に使う「所属機関」「求人受付日」「新規企業／既存企業」「営業担当」「募集人数」です（大房側案件は 所属機関・新規企業／既存企業・営業担当 の代わりに「GLT担当」／新規企業のときは所属機関は空でよい）</span>
       <span style="margin-left:auto"></span>
       <button class="btn btn-primary" id="jpNewSaveBtn" onclick="saveJobProgressNew()">💾 この内容で登録</button>
       <button class="btn btn-outline" onclick="closeGenModal('jobProgModal')">キャンセル</button>
@@ -85712,6 +85716,7 @@ function _doForceReloadNow() {
 const WHATS_NEW = [
   { version:'ver.20261204.5', date:'2026-12-04', notify:true, screens:['jobs'], items:[
     '求人案件の区分が【大房側案件】（紹介＋申請案件／申請のみ案件）のときは、【所属機関】【新規企業／既存企業】【営業担当】を入れなくても保存できるようにしました（KMTの所属機関にひも付けられず、KMT側の営業担当もいないため）。代わりに【GLT担当】が必須になります（大房側案件はGLT担当で評価します）',
+    'KMT案件でも【新規企業／既存企業】が【新規企業】のときは、所属機関を選ばなくても保存できます（まだ所属機関に登録されていないため）',
   ]},
   { version:'ver.20261204.3', date:'2026-12-04', notify:true, screens:['mail_inbox'], items:[
     'メール受信の「担当」から、ほかの担当にお願いできるようにしました（［他の担当にお願い］）。お願いされた人には上の🔔アラートに出て、［承認］すると担当名がその人に変わります。［断る］と元の担当のままです',

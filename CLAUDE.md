@@ -6878,5 +6878,6 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 🎯 **内定日 `candidate_job_progress.naitei_at` を入れる・消すのは `_syncCandidateStatus()` の1箇所だけ**（内定になった紐付けだけ今日／内定から戻すと空。紐付けを新しく作るとき内定なら今日）
 - 👤 **登録した人 `created_by` を自動で入れる表は `SB_CREATED_BY_TABLES`（candidates・sending_orgs）の1箇所だけ**（`_sbFetchOne` の POST。ログインしていない外部フォームでは入れない）
 - 🤝 **大房側案件（紹介＋申請案件／申請のみ案件）は 所属機関・新規企業／既存企業・営業担当 を必須にせず、代わりに GLT担当を必須にする**（KMTの所属機関にひも付けられず、KMT側の営業担当もいない＝ 評価はGLT担当だけ）。外す欄は `JP_EVAL_INTRO_SKIP`・足す欄は `JP_EVAL_INTRO_ADD`、いま必須の欄は **`_jpEvalReqList()` の1箇所だけ**（保存の確認・欄の赤枠・ラベルの＊＝ `data-evreq` を `_jpEvalStarSync()` が出し入れ）。区分の判定は `_jpCaseIsIntro()`
+  - 🆕 **KMT案件でも【新規企業】（`JP_EVAL_NEW_CO`）のときは所属機関を必須にしない**（まだ所属機関に登録されていない）＝ 同じ `_jpEvalReqList()` の中。新規/既存を変えたら赤枠・＊を描き直す
 - ✅ **監査の改善の［部長確認］＝ `_regImpApproveHtml()` / `regImpApprove()` の1組だけ**（完了の行だけ・押せるのは管理者・取り消しも可）。完了でなくなったら保存で外す（`saveRegImp`）
 - 🌏 **ユーザーの【担当する国（評価）】＝ `users.eval_country`**（ユーザー設定・管理者だけ。選択肢は `CAND_NATIONALITIES`）
