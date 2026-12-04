@@ -877,6 +877,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 | 求人案件 | `job_progress.ofusa_intake_id` / `ofusa_sent_at` / `ofusa_flag` |
 
 - 求人管理の上のタブは3つ（**`JP_BUCKETS` の1箇所**）＝ ① 現在の求人 ／ ② アラート ／ ③ 過去の求人。
+  見た目は外国人材のタブと同じボタンの形（`#jpBucketBar .ws-tab`＝ 番号は `_circledNo()`・線のアイコンは `JP_BUCKETS` の `icon`・絵文字なし）。描くのは `renderJobBucketTabs()`
   - 🔔 **② アラート（`JP_ALERT_BUCKET`）は案件の枠ではない**＝ 一覧（`#jpListWrap`）を隠して求人・候補者アラート（`#jpAlertWrap` の `#jobAlertArea`）を出す。出し分けは **`_jpApplyBucketView()` の1箇所**。
     中身は今までの `computeJobAlerts()` / `renderJobAlerts()`（項目ごとにたたんだ1行＝ `<details>`、開いているものは `_jaOpen`）。件数はタブに出す（`updateJobAlertNavBadge()` → `_jaTotal`）。求人管理を開くと `loadJobAlerts()` が裏で読む
   - 左メニューの「求人・候補者アラート」は外した（画面キー `job_alerts` は残してある）
@@ -1235,6 +1236,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 ### 📋 求人管理リスト（KMT管理リスト）の見た目
 
 - 🔢 **いちばん上の件数の枠（`#jpForecast`）は `_jpRenderForecast()` の1箇所**＝ KMT案件／紹介案件／合計 を「◯件　◯人」（人数＝募集人数）の1行の小さな枠で出す。
+  🎨 **色は1色だけ**（3つを1本の枠に ｜ で区切って並べる。案件区分ごとに色を変えない＝ シンプルにと言われた）
   ⚠️ **金額は出さない**（売上見込みは 売上管理【🟡 売上見込み】で見る＝そう頼まれた）
 - **見た目は CSS の `.jp-list` の1かたまりだけ**（文字を大きめ・1行で出して横にスクロール・`min-width:1500px`）。会社名（`.jpl-co`）だけ折り返す
 - 印を大きくするのは各部品の **`lg` 引数**＝ `_jpStatusBadge(s, true)` / `_jpPriorityBadge(v, true)`（枠なしの文字。「非常に高い」だけ赤字）/
