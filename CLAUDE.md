@@ -6835,6 +6835,9 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 期間は `_evPeriods()` の1箇所だけ（今月・先月・今の半期・前の半期・年度。**暦の年＝ 上期 1〜6月／下期 7〜12月／年度 1〜12月**＝ 2026/12/02 に4月はじまりから変えた。名前は人事管理システムと同じ「2026下期」「2026年度」）
 - **［人事管理システムへ保存］＝ `saveEvStatsToHr()` → `hr_eval_stats`（期間 × 人で1行・`period,user_id` で upsert＝`SB_UPSERT_KEYS`）**。人事管理システムはこの表を読んで評価に使う（読み取り側はまだ作っていない）
 - 描くのは `renderMyEvalPanel()` / `_evRender()`、入れ物は `#evWrap`（`#myEvalPanel` の中）
+- 🧮 **人事管理システムの「成果の数字」（担当・営業・管理）は DB の `eval_stats(p_from, p_to)` の1箇所で数える**（人事管理側と同じ数字）。評価シート（HR の `evaluations.sheet`）と同じ形にするのは **`_evHrSheetOf()` の1箇所だけ**（DB の `eval_sheet()` も同じ形）＝
+  companies＝メイン担当の企業数／workers＝人材担当の人数／moved.a＝動いた数（営業の面談記録＋新規営業のリスト）／rates の newJob・oldJob＝[求人を獲得した企業, 営業した企業]・newDec・oldDec＝[決定した企業, 求人を獲得した企業]／decided＝決まった数／kaizen。
+  1人のページのいちばん上に出す（`_evHrSheetHtml()`）、［人事管理システムへ保存］で `stats.sheet` にも入る
 - 🔎 **管理者だけ：各カードの［集計方法・元データ］＝ `openEvDetail(k)`／見出しの［集計方法の一覧（管理者）］＝ `openEvHowAll()`**（どちらも印刷・PDFできる＝ `evDetailPrint()`）
   - **説明の文章（元のデータ・数え方・見直しのポイント）は `EV_HOW` の1箇所だけ**。⚠️ `_evCompute` の数え方を変えたら必ずここも直す
   - 元データの行は `_evCompute` が数えたその場で `r[k].rows`（`{d, t, s, x, xl}`＝ x:false は分母だけ・数えない）に入れる＝ **数と一覧が必ず同じ**。人事管理システムへの保存（`saveEvStatsToHr`）には入れない
