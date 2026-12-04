@@ -900,6 +900,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - kmt@k-m-t.jp の Gmail のラベル【求人応募】（`MAIL_LABEL`）のメール＝ KMT WORK（求人サイト）の応募フォームから届くもの
 - 実体は **`mail_inbox`**（1行＝1通・一意は `gmail_id`）。**取り込むのは Google Apps Script（kmt@k-m-t.jp で動く `syncJobApplyMails`・5分ごとの時間トリガー）＝ このリポジトリには無い**
   - ⚠️ GAS が書くのはメールの列（subject / body / received_at / from_addr …）だけ。**状況（`status`）・対応者（`handled_by/at`）・メモ（`memo`）は画面の列**＝ 取り込み直しても消えない
+- 🔑 **一意のキー（`gmail_id` の列）は「送信日時（秒まで）＋ `|` ＋件名」**＝ どのアカウントの控えでも同じになる（Gmail のメッセージidはアカウントごとに違うため）。GAS も手で入れるときもこの形
+- 👤 **担当は国籍で決める＝ `_mailStaffOf(国籍, 受信日時)` の1箇所だけ**（`MAIL_STAFF_BY_NAT`／その他＝ `MAIL_STAFF_OTHER`）。インドネシアは `MAIL_INDO_ROTA`（シスカ → レシカ → リアン）を `MAIL_INDO_ROTA_FROM`（2026-12＝シスカ）から月ごとに交代（受信した月・日本時間で決まる）。DBには持たない
 - 本文から項目（求人コード・お名前・国籍・電話…）を読むのは **`_mailParse(body)` の1箇所だけ**。求人コード → 求人案件は `_mailJobOf()`。状況の選択肢は `MAIL_STATUSES`
 
 ### 🌏 一覧の国籍（求人管理リスト・売上見込み）
