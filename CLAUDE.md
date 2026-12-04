@@ -877,7 +877,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 | 求人案件 | `job_progress.ofusa_intake_id` / `ofusa_sent_at` / `ofusa_flag` |
 
 - 求人管理の上のタブは3つ（**`JP_BUCKETS` の1箇所**）＝ ① 現在の求人 ／ ② アラート ／ ③ 過去の求人。
-  見た目は外国人材のタブと同じボタンの形（`#jpBucketBar .ws-tab`＝ 番号は `_circledNo()`・線のアイコンは `JP_BUCKETS` の `icon`・絵文字なし）。描くのは `renderJobBucketTabs()`
+  見た目は外国人材のタブと同じボタンの形（`#jpBucketBar .ws-tab`＝ 番号は `_circledNo()`・名前・件数だけ。アイコンは出さない＝ CSS で svg を隠している）。描くのは `renderJobBucketTabs()`
   - 🔔 **② アラート（`JP_ALERT_BUCKET`）は案件の枠ではない**＝ 一覧（`#jpListWrap`）を隠して求人・候補者アラート（`#jpAlertWrap` の `#jobAlertArea`）を出す。出し分けは **`_jpApplyBucketView()` の1箇所**。
     中身は今までの `computeJobAlerts()` / `renderJobAlerts()`（項目ごとにたたんだ1行＝ `<details>`、開いているものは `_jaOpen`）。件数はタブに出す（`updateJobAlertNavBadge()` → `_jaTotal`）。求人管理を開くと `loadJobAlerts()` が裏で読む
   - 左メニューの「求人・候補者アラート」は外した（画面キー `job_alerts` は残してある）
@@ -3985,7 +3985,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 各タブの役割・手入力と自動反映・データのつながりの図・正常／エラーの見分け方。**文章は `WK_GUIDE_TABS` / `WK_GUIDE_AUTO` / `WK_GUIDE_OK` / `WK_GUIDE_NG`、図は `_wkGuideSvg()`、描くのは `renderWorkersGuide()` の1箇所だけ**。
   ⚠️ 人材情報 ⇄ 申請記録の反映のきまり・自動で【申請予定なし】に戻る月数（`APPLY_RESET_MIN_MONTHS`＝8）を変えたらここも直すこと
 - 外国人材のタブの一覧は **`WS_TABS` の1箇所**（`switchWorkersScreenTab`）
-- 🔘 **タブはボタンの形（売上見込みと同じ白地＋水色の枠・線のアイコン）。見た目は CSS の `#wsTabsBar .ws-tab` の1かたまりだけ**、開いているタブは `.on`（薄い水色の地）を `switchWorkersScreenTab` が付け外しするだけ
+- 🔘 **タブはボタンの形（白地＋水色の枠・番号と名前だけ＝ アイコンは CSS で隠している）。見た目は CSS の `#wsTabsBar .ws-tab` の1かたまりだけ**、開いているタブは `.on`（薄い水色の地）を `switchWorkersScreenTab` が付け外しするだけ
 - ⚠️ **【使い方】は①〜⑤とは別枠**＝ 番号を付けず（CSS の `#wsTabsBar > button.ws-guide-tab::before{content:none}`）、`margin-left:auto` で右端に離して置く（そう頼まれた）
 - 「3. 自動で反映されるもの」の流れ図（A. 人材情報で変えたとき／B. 申請記録で直したとき）は **`_wkGuideSyncSvg()` の1箇所**。`_vaSyncToWorker` / `_saveWorkerStatusToApplication` / `_vaWorkerGuard` のきまりを変えたらここも直すこと
 
