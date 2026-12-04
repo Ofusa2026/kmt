@@ -57699,16 +57699,23 @@ const JP_EVAL_REQUIRED = [
   { id:'jpf_expected_count', label:'募集人数' },
   { id:'jpf_kmt',            label:'区分（案件区分）' },
 ];
-/* 🤝 大房側案件（紹介案件）は所属機関にひも付けられない（企業は提携先の取引先でKMTの所属機関に無い）＝ 所属機関は必須にしない。
-   **いま必須の欄は `_jpEvalReqList()` の1箇所だけ**（保存の確認・欄の赤枠が同じものを見る） */
-const JP_EVAL_INTRO_SKIP = ['jpf_company_id'];
+/* 🤝 大房側案件（紹介＋申請案件／申請のみ案件）は KMT の所属機関にひも付けられず、KMT側の営業担当もいない・新規企業／既存企業でもない
+   ＝ その3つは必須にせず、代わりに GLT担当（評価はGLT担当だけ）を必須にする。
+   **いま必須の欄は `_jpEvalReqList()` の1箇所だけ**（保存の確認・欄の赤枠・ラベルの＊が同じものを見る） */
+const JP_EVAL_INTRO_SKIP = ['jpf_company_id', 'jpf_company_kind', 'jpf_sales_staff'];
+const JP_EVAL_INTRO_ADD = [{ id:'jpf_glt_staff', label:'GLT担当' }];
 function _jpEvalReqList() {
   const intro = (typeof _jpCaseIsIntro === 'function') && _jpCaseIsIntro();
-  return intro ? JP_EVAL_REQUIRED.filter(f => !JP_EVAL_INTRO_SKIP.includes(f.id)) : JP_EVAL_REQUIRED;
+  return intro ? [...JP_EVAL_REQUIRED.filter(f => !JP_EVAL_INTRO_SKIP.includes(f.id)), ...JP_EVAL_INTRO_ADD] : JP_EVAL_REQUIRED;
+}
+// ラベルの＊（data-evreq="欄のid"）を、いま必須かどうかで出し入れする
+function _jpEvalStarSync() {
+  const ids = _jpEvalReqList().map(f => f.id);
+  document.querySelectorAll('[data-evreq]').forEach(el => { el.style.display = ids.includes(el.dataset.evreq) ? '' : 'none'; });
 }
 // 空いている評価用の欄（あれば赤枠を付けて最初の欄へ動かし、トーストで知らせる）。止めたら false
 function _jpEvalRequireOk() {
-  if ((typeof _jpCaseIsIntro === 'function') && _jpCaseIsIntro()) JP_EVAL_INTRO_SKIP.forEach(id => document.getElementById(id)?.classList.remove('field-empty'));
+  updateJpEmptyMarks();
   const miss = _jpEvalReqList().filter(f => { const el = document.getElementById(f.id); return el && !String(el.value || '').trim(); });
   miss.forEach(f => document.getElementById(f.id)?.classList.add('field-empty'));
   if (!miss.length) return true;
@@ -57852,7 +57859,8 @@ function updateJpEmptyMarks() {
     el.classList.toggle('field-empty', String(el.value || '').trim() === '');
   });
   const ids = JP_MARK_FIELDS().map(f => f.id);
-  JP_EVAL_INTRO_SKIP.forEach(id => { if (!ids.includes(id)) document.getElementById(id)?.classList.remove('field-empty'); });
+  [...JP_EVAL_INTRO_SKIP, ...JP_EVAL_INTRO_ADD.map(f => f.id)].forEach(id => { if (!ids.includes(id)) document.getElementById(id)?.classList.remove('field-empty'); });
+  _jpEvalStarSync();
 }
 // 入力するとその場で赤枠が消えるように（1回だけ登録すればよい）
 let _jpEmptyMarkBound = false;
@@ -58542,7 +58550,7 @@ function _jpInfoTabHtml(r) {
     <div class="form-group"><label class="form-label">登録支援機関コード</label><input class="form-input" id="jpf_org_code" value="${esc(r.org_code||'')}"></div>
     <div class="form-group full"><label class="form-label">会社名・案件名<span style="color:#dc2626;font-weight:700;"> ＊</span></label>
       <input class="form-input" id="jpf_company_name" value="${esc(r.company_name||'')}" oninput="if(typeof updateJpEmptyMarks==='function')updateJpEmptyMarks()">${_laborNote()}</div>
-    <div class="form-group full"><label class="form-label">所属機関<span style="color:#dc2626;font-weight:700;"> ＊</span> <span style="font-size:10px;color:var(--gray-400);font-weight:400;">— 登録されている所属機関から選べます。ひも付けるとメイン担当と住所が自動で入ります</span></label>
+    <div class="form-group full"><label class="form-label">所属機関<span data-evreq="jpf_company_id" style="color:#dc2626;font-weight:700;"> ＊</span> <span style="font-size:10px;color:var(--gray-400);font-weight:400;">— 登録されている所属機関から選べます。ひも付けるとメイン担当と住所が自動で入ります</span></label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
         <input class="form-input" id="jpf_company_search" placeholder="🔍 企業名・企業番号で検索..." oninput="filterJpCompanyOptions()"
           style="flex:1;min-width:200px;font-size:12px;">
@@ -58583,8 +58591,8 @@ function _jpInfoTabHtml(r) {
         <option value="">─ 選択 ─</option>
         ${JP_FORECAST_OPTS.map(o=>`<option ${_jpForecastNorm(r.forecast_status)===o.v?'selected':''}>${o.v}</option>`).join('')}
       </select></div>
-    <div class="form-group"><label class="form-label">営業担当<span style="color:#dc2626;font-weight:700;"> ＊</span></label><select class="form-select" id="jpf_sales_staff">${jpStaffOptionsHtml('sales', r.sales_staff)}</select></div>
-    <div class="form-group"><label class="form-label">GLT担当</label><select class="form-select" id="jpf_glt_staff">${jpStaffOptionsHtml('glt', r.glt_staff)}</select></div>
+    <div class="form-group"><label class="form-label">営業担当<span data-evreq="jpf_sales_staff" style="color:#dc2626;font-weight:700;"> ＊</span></label><select class="form-select" id="jpf_sales_staff">${jpStaffOptionsHtml('sales', r.sales_staff)}</select></div>
+    <div class="form-group"><label class="form-label">GLT担当<span data-evreq="jpf_glt_staff" style="color:#dc2626;font-weight:700;display:none;"> ＊</span></label><select class="form-select" id="jpf_glt_staff">${jpStaffOptionsHtml('glt', r.glt_staff)}</select></div>
     <div class="form-group full"><label class="form-label">📁 KMTドライブのリンク<span style="font-size:10px;color:var(--gray-400);font-weight:400;">（求人チャットの「📁 KMT」ボタンにも出ます）</span></label>
       <div style="display:flex;gap:6px;align-items:center;">
         <input class="form-input" id="jpf_drive_url_kmt" value="${esc(r.drive_url_kmt||'')}" placeholder="https://drive.google.com/..." style="flex:1;">
@@ -58593,7 +58601,7 @@ function _jpInfoTabHtml(r) {
     ${_jpSec(5,'手数料管理')}
     <div class="form-group"><label class="form-label">求人受付日<span style="color:#dc2626;font-weight:700;"> ＊</span></label>
       <input class="form-input" id="jpf_reception_date" type="date" value="${r.reception_date || (r.src_row == null ? new Date(Date.now()+9*3600e3).toISOString().slice(0,10) : '')}"></div>
-    <div class="form-group"><label class="form-label">新規企業／既存企業<span style="color:#dc2626;font-weight:700;"> ＊</span></label>
+    <div class="form-group"><label class="form-label">新規企業／既存企業<span data-evreq="jpf_company_kind" style="color:#dc2626;font-weight:700;"> ＊</span></label>
       <select class="form-select" id="jpf_company_kind">
         <option value="">─ 選択 ─</option>
         ${(() => {
@@ -58636,7 +58644,7 @@ function _jpInfoTabHtml(r) {
   </div>
   <div class="jp-sticky-foot">
     ${r.src_row == null ? `
-      <span style="font-size:11px;color:var(--gray-400);">必須は「会社名・案件名」「区分」「進捗ステータス」と、評価に使う「所属機関」「求人受付日」「新規企業／既存企業」「営業担当」「募集人数」です</span>
+      <span style="font-size:11px;color:var(--gray-400);">必須は「会社名・案件名」「区分」「進捗ステータス」と、評価に使う「所属機関」「求人受付日」「新規企業／既存企業」「営業担当」「募集人数」です（大房側案件は 所属機関・新規企業／既存企業・営業担当 の代わりに「GLT担当」）</span>
       <span style="margin-left:auto"></span>
       <button class="btn btn-primary" id="jpNewSaveBtn" onclick="saveJobProgressNew()">💾 この内容で登録</button>
       <button class="btn btn-outline" onclick="closeGenModal('jobProgModal')">キャンセル</button>
@@ -85703,7 +85711,7 @@ function _doForceReloadNow() {
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
   { version:'ver.20261204.5', date:'2026-12-04', notify:true, screens:['jobs'], items:[
-    '求人案件の区分が【大房側案件】（紹介＋申請案件／申請のみ案件）のときは、所属機関を選ばなくても保存できるようにしました（提携先の取引先の企業はKMTの所属機関にひも付けられないため）。新規企業／既存企業・営業担当などはこれまでどおり必須です',
+    '求人案件の区分が【大房側案件】（紹介＋申請案件／申請のみ案件）のときは、【所属機関】【新規企業／既存企業】【営業担当】を入れなくても保存できるようにしました（KMTの所属機関にひも付けられず、KMT側の営業担当もいないため）。代わりに【GLT担当】が必須になります（大房側案件はGLT担当で評価します）',
   ]},
   { version:'ver.20261204.3', date:'2026-12-04', notify:true, screens:['mail_inbox'], items:[
     'メール受信の「担当」から、ほかの担当にお願いできるようにしました（［他の担当にお願い］）。お願いされた人には上の🔔アラートに出て、［承認］すると担当名がその人に変わります。［断る］と元の担当のままです',
