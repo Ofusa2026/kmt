@@ -906,6 +906,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🙋 **担当をほかの担当にお願いできる**＝ お願い中は `mail_inbox.staff_req_to` / `staff_req_by` / `staff_req_at` / `staff_req_note`、承認すると `staff` が相手になり `staff_log` に1行。
   **実際の担当は `_mailStaff(r)` の1箇所だけ**（`staff` → 無ければ `_mailStaffOf()`）。お願いできるのは今の担当と管理者（`_mailCanAsk()`）、承認・断るのはお願いされた本人（`_mailIsReqToMe()`）。
   お願いされた本人には上の🔔に `#mailReqAlerts`（`loadMailReqAlert()` / `updateMailReqAlerts()`・起動時と3分ごと）。担当欄は `_mailStaffCellHtml()`
+- 🔔 **自分が担当の未対応のメールは上の🔔に `#mailTodoAlerts`＝ 判定は `_mailTodoOf()` の1箇所だけ**（担当＝ `_mailStaff()` が自分＝ `_mailIsMine()`・状況が【未対応】か空）。読むのは `loadMailReqAlert()` の中（お願いと一緒に3分ごと）、状況を変えたら `setMailStatus` が数え直す。押すと `_mailUI.st`＝未対応・`_mailUI.mine`＝true で開く（一覧の上の［自分の担当］と同じしぼり）
 - 本文から項目（求人コード・お名前・国籍・電話…）を読むのは **`_mailParse(body)` の1箇所だけ**。求人コード → 求人案件は `_mailJobOf()`。状況の選択肢は `MAIL_STATUSES`
 
 ### 🌏 一覧の国籍（求人管理リスト・売上見込み）
