@@ -6798,6 +6798,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 和暦にするのは **`_soujoWareki()` の1箇所**
 - 🔍 **企業の検索は `_soujoHit()` の1箇所だけ**（企業名・企業番号・`_navFindNorm()`）＝ しぼるのは表の行だけで、書き出す送り状（`_soujoPicked()`）は全部。検索欄（`#soujoQ`）は `#soujoBody` の外＝ 作り直さない
 - ↕ **描き直してもスクロールの位置を変えないのは `_soujoKeepScroll(fn)` の1箇所だけ**（表の枠とモーダルの本文の scrollTop を控えて戻す。✓の付け外し・検索が通る）
+- 📄 **Word は CSS の改ページを読まない**＝ 1通ごとの区切りは `SOUJO_WORD_BREAK` を `buildSoujoDocHtml(list, forWord)` の1箇所で入れる（印刷・PDF は CSS のまま）
 - 出力は Word（`soujoWord`）と 印刷・PDF（`soujoPrint`）。どちらも `_soujoFullHtml()` を通る
   - ⚠️ **印刷・PDF は `@page` の余白を 0 にして、余白は `.soujo` の padding で作る。**
     こうしないとブラウザが上下に URL・日付・ページ番号を刷り込んでしまい、そのまま送れない
