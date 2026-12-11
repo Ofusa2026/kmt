@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KMT業務管理システム</title>
-<!-- KMT_VERSION ver.20261211.2 -->
+<!-- KMT_VERSION ver.20261211.3 -->
 <style>
 :root {
   --navy:#0f2040; --blue:#2563eb; --blue-light:#eff6ff;
@@ -696,7 +696,16 @@ tfoot tr.sale-total-row td{padding:9px 12px;font-size:13px;font-weight:800;color
 .modal-body{overflow-y:auto;padding:20px;flex:1;}
 /* 📌 外国人材の詳細：上のタブと下の［保存］の行は、項目をスクロールしても貼り付いたまま（**この1かたまりだけ**）。
    .modal-body の上下の余白（20px）ぶんを top/bottom を負にして埋める＝ 透けないよう必ず背景を付ける */
-#wModalTabs{position:sticky;top:-20px;z-index:6;background:#fff;margin:-20px -20px 16px !important;padding:8px 20px 0;}
+#wModalTop{position:sticky;top:-20px;z-index:6;background:#fff;margin:-20px -20px 14px;padding:8px 20px 10px;}
+#wModalTabs{margin:0 0 10px !important;}
+/* 👤🏢 人材・所属機関の詳細のタブの下の基本情報（中身は _wInfoCardHtml / renderCoInfoCard の2つだけ） */
+.info-card{border:1px solid #8ec5ef;border-left:4px solid #3d9bd1;border-radius:8px;background:linear-gradient(180deg,#f3f9ff,#fff);padding:8px 14px;}
+.info-card .ic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 18px;font-size:12.5px;}
+.info-card .ic-l{font-size:10.5px;color:#64748b;}
+.info-card .ic-v{font-weight:700;color:var(--txt,#1e3a5f);word-break:break-all;}
+.info-card .ic-w2{grid-column:span 2;}
+#coInfoCard{padding:8px 20px 0;background:#fff;}
+@media(max-width:768px){.info-card .ic-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .wm-foot{position:sticky;bottom:-20px;z-index:6;background:#fff;margin:16px -20px -20px !important;padding:12px 20px !important;box-shadow:0 -4px 10px rgba(15,23,42,0.06);}
 .modal-footer{padding:12px 20px;border-top:1px solid var(--gray-200);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;}
 
@@ -864,7 +873,8 @@ input[type="date"].form-input{min-width:112px;padding-left:6px;padding-right:6px
   /* モーダル＝ タブは1行で横にスクロール／左右2列の欄は1列に倒す（写真のサムネイル minmax(...) は対象外）／下のボタンは折り返す */
   .modal-tabs,#wModalTabs{overflow-x:auto !important;overflow-y:hidden;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   .modal-tabs > *,#wModalTabs > *{flex:0 0 auto !important;white-space:nowrap !important;padding-left:10px !important;padding-right:10px !important;}
-  #wModalTabs{padding-left:10px !important;padding-right:10px !important;top:-14px !important;margin:-14px -12px 12px !important;}
+  #wModalTop{padding-left:10px !important;padding-right:10px !important;top:-14px !important;margin:-14px -12px 12px !important;}
+  #coInfoCard{padding:8px 12px 0;}
   .wm-foot{bottom:-14px !important;margin:12px -12px -14px !important;padding:10px 12px !important;}
   .modal-box [style*="grid-template-columns:1fr 1fr"],.modal-box [style*="grid-template-columns: 1fr 1fr"],
   .modal-box [style*="grid-template-columns:repeat(2,1fr)"],.modal-box [style*="grid-template-columns:repeat(3,1fr)"],
@@ -1466,6 +1476,7 @@ body.sale-amt-hidden .amt-mask{color:transparent !important;-webkit-text-fill-co
       <div class="modal-tab" onclick="switchCoTab('schedules')">📅 支援スケジュール</div>
       <div class="modal-tab" onclick="switchCoTab('changelog')">📜 変更履歴</div>
     </div>
+    <div id="coInfoCard"></div>
     <div class="modal-body">
       <!-- 基本情報 -->
       <div class="tab-panel active" id="tab-basic">
@@ -2718,7 +2729,7 @@ function renderTable() {
       : `<span class="worker-count" style="color:#cbd5e1;">-</span>`;
     return `<tr onclick="openCompanyModal('${c.id}', _feOf(event))">
       <td${_feAttr('co_no','フォルダ番号')}><span class="co-no">${esc(c.folder_no ?? '-')}</span></td>
-      <td${_feAttr('co_name','機関名')}><div class="co-name">${esc(c.name)}</div><div class="co-industry"${_feAttr('co_industry_chips','業種')}>${esc(getCompanyIndustries(c).join(' / '))}</div></td>
+      <td><div class="co-name">${esc(c.name)}</div><div class="co-industry"${_feAttr('co_industry_chips','業種')}>${esc(getCompanyIndustries(c).join(' / '))}</div></td>
       <td class="co-industry"${_feAttr('co_industry_chips','業種')}>${esc(getCompanyIndustries(c).join(' / ') || '-')}</td>
       <td${_feAttr('co_address','住所')}>${esc(c.pref||'-')}</td>
       <td${_feAttr('co_main_staff','メイン担当')}>${esc(c.main_staff||'-')}</td>
@@ -2772,6 +2783,7 @@ function openCompanyModal(id, focusId) {
     document.getElementById('coModalIcon').textContent = '➕';
   }
   switchCoTab('basic');
+  renderCoInfoCard(id);  // 🏢 タブの下の基本情報
   loadCoStaffMeta(id);   // ✓ 担当の最終更新
   const delBtn = document.getElementById('coDeleteBtn');
   if (delBtn) delBtn.style.display = id ? '' : 'none';
@@ -4763,6 +4775,56 @@ let _coIndustries = [];        // 編集中の企業の業種
 let _customIndustryOptions = []; // industry_options テーブルから読み込んだ追加業種
 
 // 企業レコードから業種配列を取り出す(旧 industry 単一カラムとの互換あり)
+/* 👤 人材の詳細のタブの下に出す基本情報（スクロールしても固定＝ #wModalTop の中）。
+   **出す項目はこの1箇所だけ**＝ 会社名／申請ステータス（申請予定なし・空は出さない）／在留期限／生年月日／住所／分野／職種 */
+const INFO_CARD_HIDE_APPLY = ['', '申請予定なし'];
+function _icItem(l, v, cls){ return '<div' + (cls ? ' class="' + cls + '"' : '') + '><div class="ic-l">' + l + '</div><div class="ic-v">' + (v || '<span style="color:#94a3b8;font-weight:400;">-</span>') + '</div></div>'; }
+function _icYmd(d){ return d ? String(d).slice(0, 10).replace(/-/g, '/') : ''; }
+function _wInfoCardHtml(w){
+  if (!w || !w.id) return '';
+  const co = (typeof coOfRow === 'function' ? coOfRow(w) : null) || {};
+  const coTxt = co.name ? esc((co.folder_no ? co.folder_no + ' ' : '') + co.name) : '';
+  const ap = String(w.apply_status || '').trim();
+  let exp = '';
+  if (w.visa_expiry) {
+    const days = Math.ceil((new Date(String(w.visa_expiry).slice(0, 10)) - new Date(new Date().toDateString())) / 86400000);
+    exp = esc(_icYmd(w.visa_expiry)) + (isFinite(days) ? '<span style="font-weight:400;font-size:11px;color:' + (days < 0 ? '#dc2626' : '#64748b') + ';">（' + (days < 0 ? Math.abs(days) + '日超過' : 'あと' + days + '日') + '）</span>' : '');
+  }
+  const bd = w.birthdate ? esc(_icYmd(w.birthdate)) + '<span style="font-weight:400;font-size:11px;color:#64748b;">（' + calcAge(w.birthdate) + '歳）</span>' : '';
+  return '<div class="info-card" id="wInfoCard"><div class="ic-grid">'
+    + _icItem('会社名', coTxt)
+    + (INFO_CARD_HIDE_APPLY.includes(ap) ? '' : _icItem('申請ステータス', '<span style="background:#fef3c7;color:#92400e;border-radius:10px;padding:1px 8px;font-size:11.5px;">' + esc(ap) + '</span>'))
+    + _icItem('在留期限', exp)
+    + _icItem('生年月日', bd)
+    + _icItem('住所', esc(w.jp_address || ''), 'ic-w2')
+    + _icItem('分野', esc(w.applicant_field || ''))
+    + _icItem('職種', esc(w.job_category || ''))
+    + '</div></div>';
+}
+/* 🏢 所属機関の詳細のタブの下に出す基本情報（タブと同じく本文の外＝ スクロールしても固定）。
+   **出す項目はこの1箇所だけ**＝ 業種／職種（その会社の人材の職種）／人材数（支援・支援外・合計＝ workerBucket()）／電話番号／住所 */
+async function renderCoInfoCard(id){
+  const box = document.getElementById('coInfoCard'); if (!box) return;
+  const co = id ? (allCompanies || []).find(c => c.id === id) : null;
+  if (!co) { box.innerHTML = ''; return; }
+  const draw = (ws) => {
+    if (editingCompanyId !== id) return;
+    const live = (ws || []).filter(w => workerBucket(w) !== 'past');
+    const sup = live.filter(w => workerBucket(w) === 'support').length, out = live.filter(w => workerBucket(w) === 'out').length;
+    const jobs = [...new Set(live.map(w => String(w.job_category || '').trim()).filter(Boolean))];
+    const addr = ((co.zip ? '〒' + co.zip + ' ' : '') + joinAddress(co)).trim();
+    box.innerHTML = '<div class="info-card"><div class="ic-grid">'
+      + _icItem('業種', esc(getCompanyIndustries(co).join('、')))
+      + _icItem('職種', ws ? esc(jobs.join('、')) : '…')
+      + _icItem('人材数', ws ? '合計 ' + (sup + out) + '名<span style="font-weight:400;font-size:11px;color:#64748b;">（支援 ' + sup + '・支援外 ' + out + '）</span>' : '…')
+      + _icItem('電話番号', esc(co.tel || ''))
+      + _icItem('住所', esc(addr), 'ic-w2')
+      + '</div></div>';
+  };
+  draw(null);
+  try { draw(await sbFetch('workers?company_id=eq.' + id + '&select=id,status,kmt_support,job_category')); } catch (e) { draw([]); }
+}
+
 function getCompanyIndustries(c) {
   if (!c) return [];
   if (Array.isArray(c.industries) && c.industries.length) return c.industries.filter(Boolean);
@@ -31070,7 +31132,7 @@ function renderWorkerTable() {
     }
     return `<tr onclick="workerRowClick(event,'${w.id}')">
       <td style="font-size:12px;font-weight:600;color:var(--gray-700);white-space:nowrap;"${_feAttr('wf_management_no','管理番号')}>${esc(w.management_no||'-')}</td>
-      <td${_feAttr('wf_name','氏名')}>
+      <td>
         <div style="display:flex;align-items:center;gap:8px;">
           ${(() => { const img = driveImageUrl(w.photo_url); return img ? `<img src="${esc(img)}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--gray-200);flex-shrink:0;" onerror="this.style.display='none';">` : ''; })()}
           <div><strong>${esc(w.name)}</strong>${w.name_kana?'<div style="font-size:10px;color:var(--gray-400)">'+esc(w.name_kana)+'</div>':''}</div>
@@ -35948,7 +36010,8 @@ function buildWorkerModalBody(w) {
     ? allCandidates.map(c => `<option value="${c.id}">${natFlag(c.nationality||'')} ${esc(c.name||'')}（${esc(c.nationality||'')}）</option>`).join('')
     : '<option value="">候補者データなし</option>';
   return `
-  <!-- タブ -->
+  <!-- タブ ＋ 人材の基本情報（2つまとめて上に貼り付ける＝ #wModalTop） -->
+  <div id="wModalTop">
   <div id="wModalTabs" style="display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--gray-200);margin-bottom:16px;">
     <button id="wtab_basic" onclick="switchWorkerTab('basic')"
       style="padding:8px 10px;white-space:nowrap;font-size:12px;font-weight:700;border:none;background:none;cursor:pointer;color:var(--blue);border-bottom:2px solid var(--blue);">
@@ -35978,6 +36041,8 @@ function buildWorkerModalBody(w) {
       style="padding:8px 10px;white-space:nowrap;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--gray-400);border-bottom:2px solid transparent;">
       🏗️ 就労管理システムの報告【建設業のみ】
     </button>
+  </div>
+  ${_wInfoCardHtml(w)}
   </div>
   <!-- 基本情報タブ -->
   <div id="wtab_basic_panel">
@@ -87107,6 +87172,10 @@ function _doForceReloadNow() {
 // 新しい変更をリリースしたら、配列の先頭に {version,date,notify,items:[...]} を追加。
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
+  { version:'ver.20261211.3', date:'2026-12-11', notify:true, screens:['workers','companies'], items:[
+    '外国人材・所属機関の詳細を開くと、タブのすぐ下に基本情報が出るようになりました（下にスクロールしても出たまま）。外国人材＝会社名・申請ステータス・在留期限・生年月日・住所・分野・職種／所属機関＝業種・職種・人材数（支援・支援外）・電話番号・住所',
+    '一覧で名前を押すと、名前の欄ではなく、いちばん上（基本情報）が見える状態で開きます',
+  ]},
   { version:'ver.20261209.8', date:'2026-12-09', notify:true, screens:['resume','candidates'], items:[
     '履歴書を印刷・PDF・Excelで出すときのファイル名を「【履歴書】カタカナの名前」にしました（例：【履歴書】インドラ　ドウィ）。フリガナが空のときは今までどおりローマ字の名前になります',
   ]},
