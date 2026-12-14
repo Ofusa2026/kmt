@@ -2187,12 +2187,12 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   新規登録・未設定の候補者は出さない（判定は `_jpCandListVisible()` の1箇所）。
   紐付け自体は消えないので、候補者側の「求人への紐付け」には出る。
   隠れている人数は一覧の上に出て、［表示する］（`toggleJpHiddenCands`）で確認できる
-- **紐付けのステータスは候補者情報のステータスと同じもの**（`CANDIDATE_STATUSES`）。
-  1人の候補者につき値は1つで、**書き込みは `_syncCandidateStatus()` の1箇所だけ**。
-  求人側の【👥 候補者リスト】でも、候補者側の紐付けの欄でも、候補者情報のいちばん上でも、
-  どこで変えても `candidates.status` とその候補者の紐付け全部が同じ値になる。
-  選択肢は `candStatusOptionsShort()`（以前のステータスが入っている行は、その値も残す）。
-  新しく紐付けたときは、その候補者のいまのステータスをそのまま入れる
+- 🔀 **紐付けのステータスは求人ごとに別々**（2026/12/15〜。ある求人で見送り・別の求人は提案待ち、ができる）＝ 選択肢は `CANDIDATE_STATUSES`。
+  **求人ごとに変えるのは `_setLinkStatus(linkId, candId, status)` の1箇所だけ**（候補者側の紐付けの欄＝ `cjSetLinkStatus(candId, status, linkId)`／求人側の【👥 候補者リスト】＝ `jpUpdateLinkStatus` が通る。`naitei_at` もその紐付けだけ）。
+  行に出す値は `_linkStatusOf(l)`＝ その紐付けの値（空なら候補者本体）。`_repairLinkStatuses()` はもう何もしない（呼び出しは残してある）
+  - **候補者本体（`candidates.status`）は `_candOverallStatus(links, justSet)` の1箇所**＝ 見送り・辞退以外でいちばん先に進んでいる値。全部が見送り・辞退ならいま変えた値。`_setLinkStatus` のあとに書く
+  - 候補者情報のいちばん上を変えて保存（`_syncCandidateStatus()`）したときは、**紐付けが1件以下なら今までどおりそろえ、2件以上なら紐付けは書き替えない**（`{multi:true}` を返す＝ トーストで知らせる）
+  - 求職管理簿の⑦の採否（`_candLedgerJobRows`）も紐付けごとの値を見る
 - **一覧から求人を選んだ時点で紐付ける**（`chooseCjPick` → `addJobToCandidate`）。
   別の［追加］ボタンは置かない（選んだのに反映されない、が起きるため）。取り消しは一覧の［削除］
 - 逆に求人側の【👥 候補者リスト】（`jpAddCandidate`）で足したものも、同じ行なので
