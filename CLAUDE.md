@@ -3678,6 +3678,12 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🧹 **`INTRO_DECISION_SEED` / `JOB_PROGRESS_SEED` は空の配列**（取り込みは済んだ。公開リポジトリに実データ＝人材名・企業名・金額を置かない）。⚠️ **kmt.html に実データのシードを埋め直さない**
 - ⚠️ まだ残っている大きな穴＝ ほぼ全部の表で RLS が無効（公開キーで読み書きできる）／ログイン済みかはブラウザの `kmt_current_user` を信じているだけ。本当に直すには Supabase Auth ＋ RLS（段階的な作り替え）
 
+### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
+
+- **中身は `MUST_READ_NOTICES` の1箇所だけ**（`key`／`ver`＝文を借りる WHATS_NEW の版／`until`＝出す最後の日／`title`／`lead`）。文は WHATS_NEW の同じ版の items をそのまま出す（2つ持たない）
+- 出すのは `showMustReadNotice()`（ログインのあと＝ `onLoginSuccess` の権限のお知らせの前／開いたままの画面＝ `_checkForceActions`）。✕・背景・Esc では閉じない＝「内容を読みました」のチェックで［確認しました］が押せる（`closeMustReadNotice()`）
+- 見たかは `localStorage`（`kmt_must_read_<user_id>`）＝ その端末ごと。⚠️ 開いたままの古い画面には出ないので、すぐ全員に出したいときは `app_settings.min_app_version` を上げて読み直させる
+
 ### 👥 人材登録の二重登録チェック
 
 - 一覧に出てこないと「まだ登録されていない」と思って何度も登録してしまうので、
