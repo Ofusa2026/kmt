@@ -3675,6 +3675,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🚪 **全員に一度ログインし直してもらう日時は `PIN_RELOGIN_FROM` の1箇所**（2026-12-15 0:00。null でやめる）＝ それより前にログインしたままの人は、開いたとき（`initLogin`）と開いたままの画面（`_checkForceActions`）で一度ログアウト。判定は `_pinReloginDue()`
 - **`users` を読む列は `USER_SAFE_COLS` の1箇所だけ**（`pin_code` を入れない）。select を書いていない `users` への通信（PATCH / POST の返りも）には `_sbFetchOne` が自動で付ける。
   ⚠️ **`users?select=*` と書かない**（DB で `pin_code` の列を公開キーから読めなくしてあるので、通信がまるごと落ちる）。**`users` に列を足したら `USER_SAFE_COLS` にも足す＋ DB でその列の GRANT も足す**
+  - 🛡 **DB（2026/12/14 に入れた）**＝ `users` は列ごとの権限（`pin_code` だけ公開キーから読み書き不可）／`audit_trigger_func()` は `pin_code` を記録しない（前の91件も消した）／`audit_log` は更新も `trg_audit_log_guard_upd` で止める（消す・直すのは `kmt.audit_purge` を立てたときだけ）。`verify_pin` は最後にログインできた時より後のまちがいが3回で止める
 - 🧹 **`INTRO_DECISION_SEED` / `JOB_PROGRESS_SEED` は空の配列**（取り込みは済んだ。公開リポジトリに実データ＝人材名・企業名・金額を置かない）。⚠️ **kmt.html に実データのシードを埋め直さない**
 - ⚠️ まだ残っている大きな穴＝ ほぼ全部の表で RLS が無効（公開キーで読み書きできる）／ログイン済みかはブラウザの `kmt_current_user` を信じているだけ。本当に直すには Supabase Auth ＋ RLS（段階的な作り替え）
 
