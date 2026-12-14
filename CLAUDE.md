@@ -3666,7 +3666,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - **`users.pin_code` を画面から読み書きしない。** 通信は **`_pinRpc(fn, args)` の1箇所だけ**（⚠️ `sbFetch` を通さない＝ 送った暗証番号を操作ログ `kmtLog` に残さない）
   | すること | DB の関数 | 画面 |
   |---|---|---|
-  | ログイン | `verify_pin(p_user_id, p_pin)`＝ 合えばその人の行（id・name・email・role・position）／合わなければ0行。まちがいは `pin_attempts` に残り、15分で10回を超えると `too_many_attempts` | `checkPin()` |
+  | ログイン | `verify_pin(p_user_id, p_pin)`＝ 合えばその人の行（id・name・email・role・position）／合わなければ0行。まちがいは `pin_attempts` に残り、3回続けてまちがえる（前に合った時より後・15分以内）と `too_many_attempts` | `checkPin()` |
   | 自分の変更 | `change_my_pin(p_user_id, p_old, p_new)`＝ true／false | `changePinCode()` |
   | ほかの人の変更 | `admin_set_pin(p_admin_id, p_admin_pin, p_target_id, p_new_pin)`＝ 管理者＋**管理者自身の暗証番号**が要る | `saveUser()` → `_userSetPin()`（欄は `uf_pin` ＋ `uf_my_pin`） |
 - 新しいユーザーの最初の暗証番号は DB の既定（0000）。`saveUser` は `pin_code` を送らない
