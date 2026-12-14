@@ -1200,7 +1200,23 @@ body.sale-amt-hidden .amt-mask{color:transparent !important;-webkit-text-fill-co
       <div style="font-size:11px;color:#64748b;margin-top:4px;" id="pinUserEmail">-</div>
       <div style="font-size:12px;color:#475569;margin-top:12px;">暗証番号(4桁)を入力</div>
     </div>
-    <div>
+    <div id="pinNewBox" style="display:none;">
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#1e3a5f;line-height:1.7;margin-bottom:12px;">
+        <b style="color:#dc2626;">新しい暗証番号を決めてください</b><br>
+        最初の暗証番号（0000）のままでは使えなくなりました。自分だけが知っている4桁の数字を決めてください。次からはその番号でログインします。
+      </div>
+      <input id="pinNew1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+        style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:20px;text-align:center;letter-spacing:12px;box-sizing:border-box;font-weight:700;"
+        placeholder="新しい4桁" onkeydown="if(event.key==='Enter') document.getElementById('pinNew2').focus()">
+      <input id="pinNew2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+        style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:20px;text-align:center;letter-spacing:12px;box-sizing:border-box;font-weight:700;margin-top:8px;"
+        placeholder="もう一度" onkeydown="if(event.key==='Enter') submitNewPin()">
+      <div style="font-size:10.5px;color:#64748b;margin-top:6px;line-height:1.6;">0000・1234・1111 のような分かりやすい番号は使えません。忘れたときは管理者に伝えると付け直してもらえます。</div>
+      <div id="pinNewError" style="display:none;font-size:11px;color:#dc2626;text-align:center;margin-top:8px;"></div>
+      <button class="btn btn-primary" style="width:100%;padding:10px;margin-top:12px;" onclick="submitNewPin()">この番号に決めてログイン</button>
+      <button onclick="backToUserSelect()" style="width:100%;padding:8px;margin-top:8px;background:none;border:none;color:#64748b;font-size:11px;cursor:pointer;text-decoration:underline;">← やめる</button>
+    </div>
+    <div id="pinEnterBox">
       <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
         style="width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:10px;font-size:24px;text-align:center;letter-spacing:14px;box-sizing:border-box;font-weight:700;"
         placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
@@ -17377,6 +17393,7 @@ async function changePinCode() {
   if (!/^\d{4}$/.test(newPin)) { showToast('❌ 新しい暗証番号は4桁の数字です', 'error'); return; }
   if (newPin !== newPin2) { showToast('❌ 新しい暗証番号と確認用が一致しません', 'error'); return; }
   if (newPin === oldPin) { showToast('❌ 新しい暗証番号は現在のものと異なる必要があります', 'error'); return; }
+  if (_pinWeak(newPin)) { showToast('❌ その番号は分かりやすいので使えません（0000・1234・1111 など）', 'error'); return; }
   showLoading(true);
   try {
     // 🔐 照合も書き替えも DB の change_my_pin の1回だけ（暗証番号を画面に読み込まない）
@@ -17680,7 +17697,12 @@ async function initLogin() {
     openHearingForm();
     return;
   }
-  const saved = localStorage.getItem('kmt_current_user');
+  let saved = localStorage.getItem('kmt_current_user');
+  // 🔐 PIN_RELOGIN_FROM より前にログインしたままの人は、一度ログインし直してもらう（0000 の人に新しい番号を決めてもらうため）
+  if (saved && _pinReloginDue()) {
+    try { localStorage.removeItem('kmt_current_user'); localStorage.removeItem('kmt_loginAt'); } catch(e) {}
+    saved = null;
+  }
   if (saved) {
     try {
       currentUser = JSON.parse(saved);
@@ -17746,6 +17768,8 @@ function pickLoginUser(id) {
 
 function backToUserSelect() {
   _loginPickedUser = null;
+  _pinPendingUser = null;
+  _pinNewMode(false);
   document.getElementById('pinScreen').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
 }
@@ -17764,6 +17788,59 @@ async function _pinRpc(fn, args) {
     throw err;
   }
   return text ? JSON.parse(text) : null;
+}
+// 🔐 この日時より前にログインしたままの人は、一度だけログインし直してもらう（日時はここの1箇所だけ。null でやめる）
+const PIN_RELOGIN_FROM = '2026-12-15T00:00:00+09:00';
+const PIN_RELOGIN_MSG = '安全対策のため、全員に一度ログインし直してもらっています。暗証番号が 0000 のままの方は、ログインのときに新しい番号を決めてください。';
+function _pinReloginDue() {
+  if (!PIN_RELOGIN_FROM) return false;
+  const from = new Date(PIN_RELOGIN_FROM).getTime();
+  if (!(Date.now() >= from)) return false;
+  let at = 0; try { at = new Date(localStorage.getItem('kmt_loginAt') || 0).getTime() || 0; } catch(e) {}
+  return at < from;
+}
+// 🔐 最初の暗証番号と、決めさせない分かりやすい番号（ここの1箇所だけ）
+const PIN_DEFAULT = '0000';
+const _pinWeak = p => /^(\d)\1{3}$/.test(p) || ['1234','2345','3456','4567','5678','6789','0123','9876','4321'].includes(p);
+let _pinPendingUser = null;   // 0000 で照合できて、新しい番号を決めている途中の人
+function _pinNewMode(on) {
+  const a = document.getElementById('pinNewBox'), b = document.getElementById('pinEnterBox');
+  if (a) a.style.display = on ? '' : 'none';
+  if (b) b.style.display = on ? 'none' : '';
+  ['pinNew1','pinNew2','pinInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const e = document.getElementById('pinNewError'); if (e) e.style.display = 'none';
+  if (on) setTimeout(() => document.getElementById('pinNew1')?.focus(), 50);
+}
+// ログインできたあとの後始末（ふつうのログイン・新しい番号を決めたあと の両方が通る）
+function _pinLoginDone(u) {
+  currentUser = { id: u.id, name: u.name, email: u.email, role: u.role, position: u.position, team: u.team || '' };
+  safeSetItem('kmt_current_user', JSON.stringify(currentUser));
+  _myTeamCache = null;
+  // 強制ログアウト判定用のログイン時刻
+  try { localStorage.setItem('kmt_loginAt', new Date().toISOString()); } catch(e) {}
+  _pinPendingUser = null;
+  _pinNewMode(false);
+  document.getElementById('pinScreen').style.display = 'none';
+  onLoginSuccess();
+}
+async function submitNewPin() {
+  const u = _pinPendingUser; if (!u) return;
+  const p1 = (document.getElementById('pinNew1').value || '').trim();
+  const p2 = (document.getElementById('pinNew2').value || '').trim();
+  const errEl = document.getElementById('pinNewError');
+  const say = t => { errEl.textContent = t; errEl.style.display = ''; };
+  errEl.style.display = 'none';
+  if (!/^\d{4}$/.test(p1)) return say('4桁の数字を入れてください');
+  if (_pinWeak(p1)) return say('その番号は分かりやすいので使えません。ほかの番号にしてください');
+  if (p1 !== p2) return say('2回の番号が同じではありません');
+  showLoading(true);
+  try {
+    const ok = await _pinRpc('change_my_pin', { p_user_id: u.id, p_old: PIN_DEFAULT, p_new: p1 });
+    if (ok !== true) { say('変えられませんでした。もう一度ログインからやり直してください'); showLoading(false); return; }
+    _pinLoginDone(u);
+    showToast('✅ 新しい暗証番号を決めました。次からはこの番号でログインします', 'success');
+  } catch (e) { say('エラー: ' + e.message); }
+  showLoading(false);
 }
 async function checkPin() {
   if (!_loginPickedUser) return;
@@ -17796,14 +17873,14 @@ async function checkPin() {
       showLoading(false);
       return;
     }
-    // 成功
-    currentUser = { id: u.id, name: u.name, email: u.email, role: u.role, position: u.position, team: u.team || _loginPickedUser.team || '' };
-    safeSetItem('kmt_current_user', JSON.stringify(currentUser));
-    _myTeamCache = null;
-    // 強制ログアウト判定用のログイン時刻
-    try { localStorage.setItem('kmt_loginAt', new Date().toISOString()); } catch(e) {}
-    document.getElementById('pinScreen').style.display = 'none';
-    onLoginSuccess();
+    // 🔐 最初の暗証番号（PIN_DEFAULT）のままの人は、新しい番号を決めるまで中に入れない
+    if (pin === PIN_DEFAULT) {
+      _pinPendingUser = { ...u, team: u.team || _loginPickedUser.team || '' };
+      _pinNewMode(true);
+      showLoading(false);
+      return;
+    }
+    _pinLoginDone({ ...u, team: u.team || _loginPickedUser.team || '' });
   } catch(e) {
     errEl.textContent = 'エラー: ' + e.message;
     errEl.style.display = '';
@@ -87119,6 +87196,8 @@ async function _checkForceActions() {
     if (ageSec < 3) return;
   }
   if (_forceCheckShown) return;
+  // 🔐 開いたままの画面も、PIN_RELOGIN_FROM を過ぎたら一度ログインし直してもらう
+  if (_pinReloginDue()) { _forceCheckShown = true; _showForceLogoutCountdown(PIN_RELOGIN_MSG); return; }
   try {
     const rows = await sbFetch("app_settings?key=in.(force_logout_at,force_logout_all_comment,min_app_version,force_reload_comment)&select=key,value");
     if (!rows) return;
@@ -87217,6 +87296,13 @@ function _doForceReloadNow() {
 // 新しい変更をリリースしたら、配列の先頭に {version,date,notify,items:[...]} を追加。
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
+  { version:'ver.20261214.1', date:'2026-12-14', notify:true, screens:'all', items:[
+    '【全員にお願い】安全対策のため、12月15日（火）から全員が一度ログアウトされます。画面に「ログアウトします」と出たら、名前を選んで暗証番号を入れ直してください。入力の途中のものは先に保存しておいてください',
+    '暗証番号が最初の「0000」のままの方は、ログインのときに「新しい暗証番号を決めてください」の画面が出ます。自分だけが知っている4桁の数字を2回入れると、その番号に変わってそのままログインできます（0000・1234・1111 のような分かりやすい番号は使えません）。次からは新しい番号でログインします',
+    'すでに自分の番号に変えている方は、いつもの番号を入れるだけで今までどおり使えます',
+    '暗証番号を10回続けてまちがえると、15分ほどログインできなくなります。番号を忘れたときは管理者に伝えてください（管理者がユーザー設定から付け直せます）',
+    '暗証番号はあとからマイページの「暗証番号の変更」でいつでも変えられます',
+  ]},
   { version:'ver.20261209.8', date:'2026-12-09', notify:true, screens:['resume','candidates'], items:[
     '履歴書を印刷・PDF・Excelで出すときのファイル名を「【履歴書】カタカナの名前」にしました（例：【履歴書】インドラ　ドウィ）。フリガナが空のときは今までどおりローマ字の名前になります',
   ]},

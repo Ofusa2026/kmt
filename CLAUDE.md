@@ -3670,6 +3670,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   | 自分の変更 | `change_my_pin(p_user_id, p_old, p_new)`＝ true／false | `changePinCode()` |
   | ほかの人の変更 | `admin_set_pin(p_admin_id, p_admin_pin, p_target_id, p_new_pin)`＝ 管理者＋**管理者自身の暗証番号**が要る | `saveUser()` → `_userSetPin()`（欄は `uf_pin` ＋ `uf_my_pin`） |
 - 新しいユーザーの最初の暗証番号は DB の既定（0000）。`saveUser` は `pin_code` を送らない
+- 🔁 **最初の暗証番号（`PIN_DEFAULT`＝0000）のままの人は、ログインのときに新しい番号を決めるまで中に入れない**＝ `checkPin()` が 0000 で照合できたら `_pinNewMode(true)`（`#pinNewBox`）→ `submitNewPin()` が `change_my_pin` で変えてから `_pinLoginDone()`（ふつうのログインもここを通る）。
+  決めさせない分かりやすい番号は **`_pinWeak()` の1箇所**（同じ数字4つ・1234 など。マイページの変更も同じ）
+- 🚪 **全員に一度ログインし直してもらう日時は `PIN_RELOGIN_FROM` の1箇所**（2026-12-15 0:00。null でやめる）＝ それより前にログインしたままの人は、開いたとき（`initLogin`）と開いたままの画面（`_checkForceActions`）で一度ログアウト。判定は `_pinReloginDue()`
 - **`users` を読む列は `USER_SAFE_COLS` の1箇所だけ**（`pin_code` を入れない）。select を書いていない `users` への通信（PATCH / POST の返りも）には `_sbFetchOne` が自動で付ける。
   ⚠️ **`users?select=*` と書かない**（DB で `pin_code` の列を公開キーから読めなくしてあるので、通信がまるごと落ちる）。**`users` に列を足したら `USER_SAFE_COLS` にも足す＋ DB でその列の GRANT も足す**
 - 🧹 **`INTRO_DECISION_SEED` / `JOB_PROGRESS_SEED` は空の配列**（取り込みは済んだ。公開リポジトリに実データ＝人材名・企業名・金額を置かない）。⚠️ **kmt.html に実データのシードを埋め直さない**
