@@ -6982,6 +6982,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 🏢 **求人案件の必須＝ `JP_EVAL_REQUIRED` の1箇所だけ**（所属機関・求人受付日 `reception_date`・新規企業／既存企業 `company_kind`・営業担当・募集人数・区分）。止めるのは `_jpEvalRequireOk()`（新規・保存の両方）。
   所属機関を選ぶと `_jpEvalDefaultsFromCompany()` が空の欄だけ入れる（営業担当＝メイン担当／所属機関が active なら既存企業・それ以外は新規企業。`allCompanies` に status が無ければ読み直す）
 - 📋 **決定報告の【営業担当】【提案した人】＝ `drEvalStaffFieldHtml(type)` ／ 読むのは `drEvalValues()` ／ 止めるのは `drEvalRequire()` の1組だけ**（3フォームとも必須・選択肢は有効なユーザー全員）。
+  - 🔓 **他社支援・企業単独は営業担当が任意＝ `DR_EVAL_SALES_OPT` の1箇所だけ**（2026/12/15）。この2つは【大房担当】（`ot_ohfusa_staff` / `sl_ohfusa_staff`。id は前のまま）を営業担当のすぐ下に置く＝ `DR_EVAL_OHFUSA_ID`
   控え `decision_report_log` の `sales_staff` / `proposer` / `company_kind` / `job_src_row` に入る（`_saveDecisionReportLog`）。候補者から自動入力すると `_drEvalFromCandidate()` が紐付いた求人の営業担当と提案した人（紐付けの created_by）を入れる
 - 💼 **面談記録の【営業（新規）】【営業（既存）】＝ `MEETING_KINDS` の `sales`**（人材・状態の欄は出さない。所属機関の欄 `mfg_co`）。入口は所属機関の画面の［＋ 営業の記録］（`openMeetingForm(null,{sales:true})`＝所属機関なしで開ける）。
   **見込みの所属機関を作るのは `meetingNewProspect()` の1箇所だけ**＝ `status='見込み'`・`found_by`／`found_at`＝自分・今日・`main_staff`＝自分（同じ名前があれば先にたずねる）
