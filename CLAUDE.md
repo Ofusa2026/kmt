@@ -799,6 +799,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 接続先は `OFUSA_SB_URL` / `OFUSA_SB_KEY`（大房の公開ページに埋まっているのと同じ publishable キー）。
   `OFUSA_AGENCY_NAME` は大房の `agency_master` に登録されている KMT の機関名
 - **書き込むテーブルは `intake_requests` だけ。** 大房の他のテーブルには触らない
+- ⚠️ **入れるのは大房DBの関数 `kmt_intake_insert(p_rows)` を通す＝ `ofusaInsertIntake()` の1箇所だけ**（読むのは `kmt_intake_query` ＝ `ofusaRpc()`）。
+  2026/12/08 に大房側で公開キーからの直接の INSERT・SELECT（`anon_insert_intake_requests` / `anon_read_intake_requests`）が外され、
+  12/15 まで他社支援・企業単独・発注書が1件も届いていなかった。関数は 状態＝pending・source＝kmt_anshis・row_number／sheet_url なしに固定し、入れられる列を決めてある（1回30件まで）。
+  **`ofusaIntakeRow` に列を足したら、この関数の列の並びにも足すこと**（足さないと黙って入らない）
 - 行を作るのは **`ofusaIntakeRow(f)` の1箇所だけ**。決定報告も内定後の発注書もここを通す。
   列の一覧は `OFUSA_INTAKE_MAP` に日本語の対応表がある
 - **送信できるのは決定報告の「他社支援（紹介）」と「企業単独（人材紹介）」だけ。**
