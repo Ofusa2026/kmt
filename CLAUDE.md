@@ -1543,6 +1543,14 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   `linkStale`（`JOB_LINK_STALE_DAYS`=30日以上 未回答）。
   「✅ 確認済みにする」で `seen_at` が入り、アラートから消える
 
+### 🤝 大房向け「KMT 求人進捗」（`#jobshare=<token>`・ログインなし・見るだけ）
+
+- O-Link の共有ページ（`share.html?token=…`）の逆向き＝ 大房側が KMT の紹介案件の進み具合を見るページ。入口は求人管理の［求人票・求人登録リンク ▾］の5番目（管理者だけ＝ `openJobShareLinks()`）
+- **出す求人と列は DB の `job_share_list(p_token)` の1箇所だけ**＝ 紹介案件（`kmt_flag` が空・コードが KM／KS 以外）で優先度が【高い】【非常に高い】。
+  ⚠️ **金額・社内メモ・募集人数と見込み・充足率・候補者の名前・人材担当のコメント（`cmt` など）は返さない**（そう頼まれた）。出す列を足すときはこの関数に足す
+- リンクは `job_share_links`（RLS 有効・ポリシーなし＝ 公開キーから直接は読めない）。発行・一覧・停止は `job_share_admin_create` / `_list` / `_close`（管理者でなければ `ADMIN_NG`）。止めたリンクは `TOKEN_NG`
+- 画面は `openJobShareByToken()` → `_jshRender()` / `_jshRenderRows()`（状態は `_jsh` の1つ）、詳細は `jshOpenDetail()`（出す項目は `JOB_SHARE_DETAIL`）。募集状況は社内と同じ `_csCellHtml()`、候補者の進みは `JOB_SHARE_CAND_STEPS` の人数だけ
+
 ### 📣 求人登録リンク（1本を何社にでも送る求人の登録フォーム）
 
 - 候補者の📣 募集リンクと同じ考え方＝ **案件を先に作らず、企業が送信した瞬間に求人案件（`job_progress`）が1件でき、
