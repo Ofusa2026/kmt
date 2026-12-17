@@ -1548,6 +1548,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - O-Link の共有ページ（`share.html?token=…`）の逆向き＝ 大房側が KMT の紹介案件の進み具合を見るページ。入口は求人管理の［求人票・求人登録リンク ▾］の5番目（管理者だけ＝ `openJobShareLinks()`）
 - **出す求人と列は DB の `job_share_list(p_token)` の1箇所だけ**＝ 紹介案件（`kmt_flag` が空・コードが KM／KS 以外）で優先度が【高い】【非常に高い】。
   ⚠️ **金額・社内メモ・募集人数と見込み・充足率・候補者の名前・人材担当のコメント（`cmt` など）は返さない**（そう頼まれた）。出す列を足すときはこの関数に足す
+- 🔑 **開くときにパスワードが要る**＝ `job_share_links.pass`（発行のとき8文字を自動で作る＝ `_job_share_gen_pass()`／管理者が［変える］＝ `job_share_admin_set_pass`。空なら作り直す）。
+  確かめるのは DB の `_job_share_check()` の1箇所（5回続けてまちがえると15分止める＝ `fail_count` / `fail_at`）。`job_share_list(p_token, p_pass)` はまちがいを例外ではなく `{error}` で返す（例外にすると失敗の回数が残らないため）。
+  画面は `_jshPassForm()` → `jshPassSubmit()`（この端末に `JOB_SHARE_PASS_LS`＋token で覚える・まちがっていたら消す）
+- ⚠️ **URL の関数は `jobShareLinkUrl()`**＝ `jobShareUrl` は求人案件の共有リンク（`#job=`）の関数。同じ名前にしたら上書きされて `#job=row-…` の開けないリンクになった（2026/12/17）
 - リンクは `job_share_links`（RLS 有効・ポリシーなし＝ 公開キーから直接は読めない）。発行・一覧・停止は `job_share_admin_create` / `_list` / `_close`（管理者でなければ `ADMIN_NG`）。止めたリンクは `TOKEN_NG`
 - 画面は `openJobShareByToken()` → `_jshRender()` / `_jshRenderRows()`（状態は `_jsh` の1つ）、詳細は `jshOpenDetail()`（出す項目は `JOB_SHARE_DETAIL`）。募集状況は社内と同じ `_csCellHtml()`、候補者の進みは `JOB_SHARE_CAND_STEPS` の人数だけ
 
