@@ -1546,8 +1546,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 ### 🤝 大房向け「KMT 求人進捗」（`#jobshare=<token>`・ログインなし・見るだけ）
 
 - O-Link の共有ページ（`share.html?token=…`）の逆向き＝ 大房側が KMT の紹介案件の進み具合を見るページ。入口は求人管理の［求人票・求人登録リンク ▾］の5番目（管理者だけ＝ `openJobShareLinks()`）
-- **出す求人と列は DB の `job_share_list(p_token)` の1箇所だけ**＝ 紹介案件（`kmt_flag` が空・コードが KM／KS 以外）で優先度が【高い】【非常に高い】。
-  ⚠️ **金額・社内メモ・募集人数と見込み・充足率・候補者の名前・人材担当のコメント（`cmt` など）は返さない**（そう頼まれた）。出す列を足すときはこの関数に足す
+- **出す求人は DB の `_job_share_scope()` の1箇所だけ**＝ 大房側案件ぜんぶ（`caseKindGroupOf()` と同じ見方＝ 区分が 紹介＋申請／申請のみ、空なら `kmt_flag=false`。優先度では絞らない＝ 2026/12/17）。列は `job_share_list(p_token, p_pass)`（登録支援機関名 `org`＝ `intro_reg_orgs.code` で引く・提案待ち以降の候補者 `cand_list`）
+  ⚠️ **金額・社内メモ・募集人数と見込み・充足率・人材担当のコメント（`cmt` など）は返さない**（そう頼まれた）。出す列を足すときはこの関数に足す
+- 👤 **候補者の履歴書は `job_share_resume(token, pass, 候補者id)`**＝ その範囲の求人に提案待ち以降で紐付いた候補者だけ（ほかは `CAND_NG`）。社内メモ・担当者の感想・連絡先・パスポート・在留カード・人材資料・一次面接の列は返さない。画面は `jshOpenResume()`＝ `buildResumeHTML()` の1ページ目だけ、印刷・Excel は社内の `printResume` / `exportResumeExcel` を **`_resumeExt`（開いているあいだだけ）**で通す
+- 画面の上の数字のカードを押すとその求人だけ（`JOB_SHARE_STEPS` ＋ `jshSetStep()`）／見出しを押すと並べ替え（`JOB_SHARE_SORTS` ＋ `jshSort()`）／［国籍別］［登録支援機関別］のチェックで見出しの行をはさむ（`JOB_SHARE_GROUPS` ＋ `_jshGroups()`）
 - 🔑 **開くときにパスワードが要る**＝ `job_share_links.pass`（発行のとき8文字を自動で作る＝ `_job_share_gen_pass()`／管理者が［変える］＝ `job_share_admin_set_pass`。空なら作り直す）。
   確かめるのは DB の `_job_share_check()` の1箇所（5回続けてまちがえると15分止める＝ `fail_count` / `fail_at`）。`job_share_list(p_token, p_pass)` はまちがいを例外ではなく `{error}` で返す（例外にすると失敗の回数が残らないため）。
   画面は `_jshPassForm()` → `jshPassSubmit()`（この端末に `JOB_SHARE_PASS_LS`＋token で覚える・まちがっていたら消す）
