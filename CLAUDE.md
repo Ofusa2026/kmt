@@ -5201,7 +5201,11 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
     | `ops_manual_quiz2_attempts` | 受験1回＝1行（形は `ops_manual_quiz_attempts` と同じ） |
     | `yoryo_quiz2_rules()` | 1問 120秒／合格 80%／再試験まで10分／10問（画面の文字は `YORYO_LV2_SEC`） |
     | `yoryo_quiz2_start` / `_submit` / `_review` / `_admin` / `_save` | ○✕と同じ作り。start は ○✕に合格していないと `NEED_LV1`。**再試験では別の問題**＝ 直前の回の問題を最後に回し、その人にまだ出ていない問題を先に出す（足りなければ出たことのある問題で埋める） |
-    - **期限は `YORYO_LV2_DEADLINE`（2026-12-25）の1箇所**。⚠️ **お知らせ（🔔・マイページ）には出さない**＝ 運用要領の章の中の枠（`_yoryoLv2BoxHtml()`）にだけ出す（そう頼まれた）
+    - **期限は `YORYO_LV2_DEADLINE`（2026-12-25）の1箇所**。**お知らせ（🔔・マイページ・画面のいちばん上の帯）に出す試験は `_yoryoStage()` の1箇所だけ**＝ ○✕の期限（`YORYO_DEADLINE`）を過ぎたら lv2（2026/12/18 に頼まれた）。
+      期限は `_yoryoStageDeadline()`、残りの章は `_yoryoRemainCount()`（lv2＝ 画面移動のない合格の章・`_yoryoAlertLv2`）
+    - 🗄 **試験の結果と署名の控え＝ `ops_manual_archives`**（版・kind・label・`data`＝{users, checks, attempts, signs} を保存した時点のまま。論理削除＝ 両方のリストに入れてある）。
+      確認署名リストの［控えを保存］（`saveYoryoArchive()`）／［保存した控え］（`openYoryoArchives()`）＝ 管理者だけ。見せるのは `_yoryoArchHtml()`＝ いまの記録を控えの中身に入れ替えて `_yoryoSignListHtml()` を描き、必ず戻す。
+      2026/12/18 に ○✕（lv1）の控えを1件 DB から入れた（外部の受験者は入れていない）
     - 画面は ○✕と同じ `_yoryoQuiz`（`lv:2`）。入口 `openYoryoQuiz2(no)`、1問の画面 `_yoryoLv2QHtml()`、答えと解説 `openYoryoReview2()`（`_yoryoLv2AnsHtml()` は管理者の控えと共用）。管理者は［🔐 管理者］の【レベルアップ（5択）】タブ
     - 🧪 **レベルアップのデモ（5択）**＝ ［デモ試験（レベルアップ・5択）］（上のボタンの②。だれでも・記録なし）。問題は **`YORYO_DEMO_QS2` の1箇所**（10問・本番の問題は書かない）、入口 `openYoryoDemo2()`、結果 `_yoryoDemoResultHtml2()`（答えと解説は `_yoryoLv2AnsHtml()` を共用）
     - 合格は ［この章を確認しました］ には関係しない（○✕の合格だけで押せる）
