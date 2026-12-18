@@ -2056,6 +2056,16 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - **どこまで書いてもらうかはリンクの `max_page`**（発行するときに決める）
   - 1ページ目に入るとき `fillResumeForm(_applyVals)` で**0ページ目の内容を写す**
     （`CAND_SYNC_FIELDS` と同じ考え方。氏名・国籍などを2回書かせない）
+- 🔗 **求人サイト（work.k-m-t.jp）の応募からの引き継ぎ**＝ 自動返信のリンクが `#candform=<募集リンク>&pf=<Base64(JSON)>`
+  （作るのは WordPress テーマの `inc/entry-followup.php` の `kmt_entry_apply_url()`、メールのタグは `[_kmt_apply_url]`）。
+  - 読むのは `_applyReadPf()`、欄に直すのは `_applyPfVals()` の1箇所だけ。読んだら URL から pf を消す（履歴に個人情報を残さない）
+  - 中身は応募フォームと同じ項目だけ（氏名・性別・国籍・地域・電話・メール・日本語レベル）＋ `e`（WordPress の応募の番号）＋
+    `jobs`（応募した求人の求人コードの**一覧**＝ 複数同時の応募にしても並べるだけ）。問い合わせ元は「ホームページ」
+  - 送信したら、`jobs` の求人に `candidate_job_progress` で自動でつなぐ（手で［求人に紐付け］したのと同じ形・`created_by`＝ `APPLY_AUTO_BY`）
+  - そのあと `_applyNotifyWp()` が WordPress の `/?rest_route=/kmt-entry/v1/done`（候補者の番号と `e` だけ）を呼ぶ＝
+    WordPress が候補者を Supabase から読み直して管理者にメール（応募の管理者メールと同じ Gmail スレッド・`#cand=` のリンクつき）。
+    5営業日たっても送信がない応募は、WordPress が本人に1回リマインド。応募の記録は90日で消す
+  - 🔗 **`#cand=<候補者の番号>`** で開くと、候補者管理を開いてその候補者を出す（`openCandFromShareLink()`）
 - 🗓 **受付日＝送信した日／有効期限＝そこから `CAND_APPLY_VALID_MONTHS`(6) か月後**。
   **計算は `candValidUntil()` の1箇所だけ**（月末をまたぐときは末日に寄せる）
 - 🚫 **二重登録のくらべ方は `_candDupKey()` の1箇所だけ**（空白と大文字小文字を無視。
