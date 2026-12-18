@@ -5178,6 +5178,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   | `yoryo_quiz_submit(attempt, user_id, answers, times, blur)` | 採点。返すのは点数と合否だけ（**不合格の回にどれが間違いかは返さない**＝○✕は2択なので、見せると次は満点になる。合格したら `yoryo_quiz_review` で見られる） |
   | `yoryo_quiz_review(attempt, user_id)` | **合格した本人だけ**：その合格した回の問題・正しい答え・解説・自分の答え（合格していない回は `NOT_PASSED`）。画面は `openYoryoReview(attemptId, no)`＝ 章の試験の欄と合格の結果画面の［答えと解説を見る］ |
   | `yoryo_quiz_admin(user_id)` / `yoryo_quiz_save(user_id, row)` | 管理者（`users.role='管理者'`）だけ：全問題と答え・解説／問題を直す・外す（`is_active`） |
+  - > ⚠️ **過去の事故**（2026/12/18）: 途中で閉じた受験（答えを出していない回）が時間切れのまま残っていると、次に始めたとき関数がその回を「不合格」で閉じ、
+    > その回を見て「再試験まで10分」の例外を出していた。例外で閉じたことも取り消されるので、**何度押しても・何日待っても始められなかった**（ウスマン 5択 第2章・ファウザン ○✕ 第5章）。
+    > いまは `yoryo_quiz_start` / `yoryo_quiz2_start` が、いま閉じた回（`v_closed`）を10分の待ちに数えない
   - **`ops_manual_checks` には BEFORE INSERT のトリガー `ops_manual_checks_require_pass`**＝ その版・章に合格した受験が無いと `QUIZ_NG`（画面の外からも押せない）
   - 画面は `openYoryoQuiz(no)`（はじめる前に `askChoice` できまりを出す）→ `_yoryoQuizRender()`（1問ずつ・残り秒の帯・○✕）→ `_yoryoQuizSubmit()`。
     状態は **`_yoryoQuiz` の1つ**（モーダルを閉じても時間は進む＝開き直せば続き）。
