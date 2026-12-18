@@ -3726,6 +3726,13 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 保存したあと、**一覧に入ったかその場で確かめる**（`_justRegisteredWorkerId`）。
   出ていなければトーストで知らせる＝「登録したのに出ない」を黙って起こさない
 
+### 🛫 一時帰国は何回分でも（`workers.temp_returns`）
+
+- 1行＝1回の一時帰国 `{from:帰国日（出国）, to:再入国日（入国）, note}`。画面は【8. 支援情報】の `#wf_temp_ret_rows`（`renderTempReturnRows()`／足す `addTempReturnRow()`／消す `removeTempReturnRow()`／直す `updateTempReturnRow()`）
+- **いちばん新しい帰国日の行が【今回】＝ 従来の `return_home_date` / `return_jp_date` にも入れる（`_tempRetSyncHidden()` の1箇所だけ）**。欄 `wf_return_home_date` / `wf_return_jp_date` は type=hidden で残してある＝ お知らせ・支援スケジュールの自動反映・必須判定は今までどおり
+- ほかの画面（決定報告・更新チェック・支援スケジュール）は2つの列だけを書くので、開いたとき `initTempReturnRows()` がその組が無ければ1行足す
+- 2026/12/18 に、日付が入っていた78名ぶんを1行目として入れた
+
 ### 🛫 転出・転入手続き日付の必須（脱退一時金「あり」のときだけ）
 
 - **判定は `_reqTransferInfo()` の1箇所だけ**＝ 一時帰国の情報が要るとき（`_reqTempReturnInfo`）で、かつ【脱退一時金の予定】が「あり」。欄（`wf_lump_sum_detail`）も「あり」のときだけ出る
