@@ -84575,8 +84575,8 @@ function addWorkHistory() {
 const CAND_COUNT_STATUSES = ['提案待ち','企業面接待ち','結果待ち'];
 // 🎨 候補者一覧の上のステータスの件数ボタンの色＝ 白と水色のトーンだけ（2026/12/18 シンプルにと言われた）
 const CAND_COUNT_CHIP = {
-  off: { bg:'#ffffff', line:'#bcd9f2', fg:'#1e3a5f' },
-  on:  { bg:'#DCEBFA', line:'#8ec5ef', fg:'#1e3a5f' },
+  off: { bg:'#ffffff', line:'#5687bf', fg:'#2f6fb0', sh:'0 1px 3px rgba(47,111,176,.18)' },   // 外国人材のタブ（#wsTabsBar .ws-tab）と同じ形
+  on:  { bg:'#e6f2fc', line:'#5687bf', fg:'#1e3a5f', sh:'inset 0 0 0 1px #5687bf, 0 1px 3px rgba(47,111,176,.18)' },
 };
 function renderCandStatusCounts() {
   const bar = document.getElementById('candStatusBar'); if (!bar) return;
@@ -84597,8 +84597,8 @@ function renderCandStatusCounts() {
     const k = on ? CAND_COUNT_CHIP.on : CAND_COUNT_CHIP.off;
     return '<button type="button" data-no-softgrad="1" onclick="setCandStatusFilter(\'' + v + '\')"'
       + ' title="' + esc(_candStatus(v)?.d || '') + '（押すとこのステータスだけ表示）"'
-      + ' style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;cursor:pointer;'
-      + 'border-radius:14px;padding:4px 12px;border:1px solid ' + k.line + ';background:' + k.bg + ';color:' + k.fg + ';box-shadow:none;'
+      + ' style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;cursor:pointer;'
+      + 'border-radius:8px;padding:6px 16px;border:1.5px solid ' + k.line + ';background:' + k.bg + ';color:' + k.fg + ';box-shadow:' + k.sh + ';'
       + '">' + esc(v) + '<span style="font-size:13px;">' + n + '</span><span style="font-size:10px;font-weight:400;opacity:.8;">件</span></button>';
   }).join('')
     + '<span style="font-size:10.5px;color:var(--gray-400);margin-left:4px;">押すとそのステータスだけ表示（もう一度押すと解除）</span>';
