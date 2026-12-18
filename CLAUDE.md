@@ -2095,6 +2095,12 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   ⚠️ 一覧に無い値が入っている候補者もいるので、`candNationalityOptionsHtml()` は
   **いまの値が一覧に無ければ先頭に残す**
 
+### 🗂 候補者管理のタブ（①〜④）
+
+- ① 候補者一覧（一般） ② 候補者一覧（KMTWorks） ③（紹）決定者リスト ④ 募集リンク（中に［リンク発行履歴］＝ `setCandApplySub()`）。切り替えは `setCandidateTab()`
+- ①と②は同じ一覧（`candPanel_list`）。**どちらに出すかは `_candSrcTab` ＋ `_candInTab()` / `_candIsKw()` の1箇所だけ**（`applyCandidateFilters` と件数チップが通る）
+- 🌐 **KMTWorks の候補者＝ 名前に `KMTWORKS_LINK_RE`（KMTWorks）が入った募集リンクの続きリンク（`label`＝その token・`created_by`＝`APPLY_AUTO_BY`）を持つ人**。読むのは `loadCandKwIds()`（`loadCandidates` の中）。⚠️ 専用リンクの名前から「KMTWorks」を消すと②に出なくなる
+
 ### 候補者の外部記入リンク（履歴書作成リンク）
 
 - 実体は **`candidate_form_links`**。
