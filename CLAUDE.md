@@ -2107,6 +2107,12 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🌐 **KMTWorks の候補者＝ 名前に `KMTWORKS_LINK_RE`（KMTWorks）が入った募集リンクの続きリンク（`label`＝その token・`created_by`＝`APPLY_AUTO_BY`）を持つ人**。読むのは `loadCandKwIds()`（`loadCandidates` の中）。⚠️ 専用リンクの名前から「KMTWorks」を消すと②に出なくなる
 - 🔀 **手で②へ移した人も②**＝ `candidates.list_kind`＝'kw'（＋ `list_kind_at` / `list_kind_by`）。候補者の詳細のいちばん下（保存の行の上）の［② 候補者一覧（KMTWorks）に移動する］／［① に戻す］＝ `_cndKwMoveHtml()` / `candMoveKw()` の1組（確認を1回出す・その3列だけ PATCH）
 
+### 📊 候補者管理の⑤ 統計（タブ `stats`）
+
+- 候補者数・提案待ち〜内定まで「到達」した人数（全期間／登録月）・担当ごとの対応件数・担当未定・新規登録→提案待ちの日数。数えるのは `_candStatsCalc()`、描くのは `renderCandStats()` の1箇所だけ
+- 段階は `CAND_STATS_STAGES` ／ 到達の重みは `CAND_STATS_RANK`（見送り・辞退も、そこまで進んでいれば数える）
+- ステータスの記録は DB の **`candidate_status_log`**（トリガー `trg_cand_status_log` が書く・前のぶんは操作ログから取り込んだ＝ `src`＝audit_import）。日数は登録日 → はじめて提案待ち（以降）になった日
+
 ### 候補者の外部記入リンク（履歴書作成リンク）
 
 - 実体は **`candidate_form_links`**。
