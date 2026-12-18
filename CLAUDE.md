@@ -2087,6 +2087,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - ログインしている人しか開けない（`#candform=` のような外から開く道は作っていない）
 
 - 📮 **【求人の問い合わせ元】＝ `candidates.inquiry_source`（1列）。選択肢は `INQUIRY_SRCS`（＋ `INQUIRY_SRC_OTHER`）の1箇所だけ**＝ 募集フォームの1ページ目・就労希望の下の別の枠（必須・`APPLY_P0` の `t:'src'`）／候補者情報の「希望・就労条件」の下。
+  候補者一覧の絞り込み `cFilterInq`（全国籍の右）＝ 選択肢は `inqSrcFilterOptionsHtml()`、当たり方は `_inqSrcHit(c, f)`（'__other'＝その他／'__none'＝未記入）。ステータスの件数（`renderCandStatusCounts`）も同じ絞り込みに従う
   欄は `inqSrcInputHtml(prefix, cur)`、読むのは `_inqSrcRead(prefix)`、その他は「その他：◯◯」の形（`_inqSrcParse` / `_inqSrcValue`）。訳は `EXT_FORM_I18N`（番号つきの選択肢は `_extTr` が番号を外して引く）
 - 🌏 **国籍の選択肢は `CAND_NATIONALITIES` の1箇所だけ**（＋ `CAND_NAT_OTHER`）。
   以前は履歴書の中に直に書いてあり**ネパールが抜けていた**。
