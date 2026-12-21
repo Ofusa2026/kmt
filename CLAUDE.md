@@ -4866,6 +4866,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   既定は「新しい順」＝いちばん最近つくったものが一番上。選んだ並びは `localStorage`
   （`kmt_mail_tpl_sort`）に覚える。**並べ替えも検索も `renderMailTemplateOptions()` の1箇所**
   （検索は名前・件名・本文から。本文はタグを落としてから見る）
+- 📝 **本文は見た目のまま（innerHTML＝ `getMailBody()`）で保存する**＝ 新規保存（`saveMailTemplate`）も上書き保存（`overwriteMailTemplate`）も同じ。⚠️ innerText で保存すると1行ごとに改行が2つ・空行が4つになり、呼び出すと無駄な改行が入っていた（2026/12/21。年末年始休業のテンプレは DB で直した＝ 控え `mail_templates_backup_20261221`）
 - 📎 **添付はテンプレートにも保存する**（`mail_templates.attachments` ＝ `[{name,url}]`）。
   入れ物は2つ＝ `_mailAttachSaved`（すでに Drive にあるぶん。**上げ直さない**）と
   `<input type="file">`（これから選んだぶん）。
