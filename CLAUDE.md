@@ -4866,6 +4866,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   既定は「新しい順」＝いちばん最近つくったものが一番上。選んだ並びは `localStorage`
   （`kmt_mail_tpl_sort`）に覚える。**並べ替えも検索も `renderMailTemplateOptions()` の1箇所**
   （検索は名前・件名・本文から。本文はタグを落としてから見る）
+- ☑ **選んでいる企業は `_mailSel` の1箇所だけ**（読むのは `_mailSelIds()`＝ 送信・プレビュー・印刷・件数が通る）＝ 検索・絞り込みで一覧を描き直してもチェックが残る。［全選択］［解除］（`mailCheckAll`）は いま一覧に出ている企業だけ。⚠️ `.mail-co-cb:checked` を読んで選択を決めない（一覧に出ていない企業が落ちる）
 - ✉️ **本文の先頭に入る宛名の敬称は送信画面で選ぶ（御中／様／入れない・1回の送信は全社同じ）＝ 選択肢は `MAIL_HONORIFICS`、読むのは `_mailHonorific()` / `_mailToLine()` の1箇所だけ**（送信・プレビュー・印刷が同じものを見る）。テンプレートには入れない
 - 📝 **本文は見た目のまま（innerHTML＝ `getMailBody()`）で保存する**＝ 新規保存（`saveMailTemplate`）も上書き保存（`overwriteMailTemplate`）も同じ。⚠️ innerText で保存すると1行ごとに改行が2つ・空行が4つになり、呼び出すと無駄な改行が入っていた（2026/12/21。年末年始休業のテンプレは DB で直した＝ 控え `mail_templates_backup_20261221`）
 - 📎 **添付はテンプレートにも保存する**（`mail_templates.attachments` ＝ `[{name,url}]`）。
