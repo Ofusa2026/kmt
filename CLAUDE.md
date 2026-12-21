@@ -912,6 +912,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   お願いされた本人には上の🔔に `#mailReqAlerts`（`loadMailReqAlert()` / `updateMailReqAlerts()`・起動時と3分ごと）。担当欄は `_mailStaffCellHtml()`
 - 🔔 **自分が担当の未対応のメールは上の🔔に `#mailTodoAlerts`＝ 判定は `_mailTodoOf()` の1箇所だけ**（担当＝ `_mailStaff()` が自分＝ `_mailIsMine()`・状況が【未対応】か空）。読むのは `loadMailReqAlert()` の中（お願いと一緒に3分ごと）、状況を変えたら `setMailStatus` が数え直す。押すと `_mailUI.st`＝未対応・`_mailUI.mine`＝true で開く（一覧の上の［自分の担当］と同じしぼり）
 - 💡 **【提案】の欄（状況の右）＝ `mail_inbox.propose`（可能／不可）＋ 不可のときだけ詳細 `propose_note`（＋ `propose_by` / `propose_at`）**。選択肢は `MAIL_PROPOSE`、詳細を聞くのは `MAIL_PROPOSE_NG`、欄は `_mailProposeCellHtml()`、書くのは `setMailPropose()` / `saveMailProposeNote()` の2つだけ（不可でなくしたら詳細は空にする）
+- 🔗 **メール ⇄ 候補者は `mail_inbox.candidate_id`（＋ `candidate_by` / `candidate_at`）の1列だけ**。自動で結ぶのは `_mailCandAutoLink()`＝ 電話（下9桁）→ メール → 名前（空白・大文字小文字を無視）で**1人に決まるときだけ**。
+  結び付いたメールがある候補者は②候補者一覧（KMTWorks）に出る（`_candIsKw()`）＝ ②の一覧の右に「メール受信」の欄（`_candMailCellHtml()`＝ 求人コード・状況・提案・担当）、上に未登録の応募（`_candKwMailBandHtml()`）。
+  状況・提案・担当はメールの列のまま＝ どちらの画面も同じ関数で書き、描き直しは `_mailRerender()` の1箇所。メール受信の画面の［候補者］欄＝ `_mailCandCellHtml()`（［候補者に登録］＝ `mailCandRegister()`／手で結ぶ＝ `mailCandLink()`／外す＝ `mailCandUnlink()`）
 - 本文から項目（求人コード・お名前・国籍・電話…）を読むのは **`_mailParse(body)` の1箇所だけ**。求人コード → 求人案件は `_mailJobOf()`。状況の選択肢は `MAIL_STATUSES`
 
 ### 🌏 一覧の国籍（求人管理リスト・売上見込み）
