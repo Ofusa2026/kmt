@@ -18045,6 +18045,10 @@ function onLoginSuccess() {
   if (/job=/.test(location.hash || '')) {
     setTimeout(() => { try { openJobFromShareLink(); } catch(e) {} }, 400);
   }
+  // 共有リンク(#cand=...)で開かれたらその候補者を開く（求人サイトからの通知メールに付く）
+  if (/(^#|&)cand=/.test(location.hash || '')) {
+    setTimeout(() => { try { openCandFromShareLink(); } catch(e) {} }, 400);
+  }
   // 共有リンク(#audit=...)で開かれたらその監査記録を開く
   if (/audit=/.test(location.hash || '')) {
     setTimeout(() => { try { openAuditFromShareLink(); } catch(e) {} }, 400);
@@ -43611,7 +43615,88 @@ function openApplyFormPage(wrap) {
   _applyPage = 0; _applyVals = {}; _applyDupState = null;
   _applyMax = (_cndFormLink.max_page == null) ? CAND_APPLY_MAX_PAGE_DEF : +_cndFormLink.max_page;
   _workHistory = []; _resumeLic = _licItems(null); _resumeDocs = _resumeDocList(null);
+  // 🔗 求人サイト（work.k-m-t.jp）の応募フォームから来たとき（#candform=…&pf=…）は、同じ項目を最初から入れる
+  _applyPf = _applyReadPf(); _applyPfJobs = [];
+  if (_applyPf) Object.assign(_applyVals, _applyPfVals(_applyPf));
   renderApplyForm();
+  if (_applyPf) _applyPfLoadJobs();
+}
+/* ===========================================================================
+   🔗 求人サイトの応募フォームからの引き継ぎ（`pf`）
+   ---------------------------------------------------------------------------
+   求人サイトの自動返信のリンク（WordPress テーマの inc/entry-followup.php の kmt_entry_apply_url()）は
+   `#candform=<募集リンク>&pf=<Base64(JSON)>`。中身は応募フォームと同じ項目だけ：
+     e＝ 応募の番号（WordPress の記録。送信したら知らせる）／ n 氏名 ／ g 性別（男性・女性）／ c 国籍 ／
+     a 住んでいる地域（都道府県・国外）／ t 電話 ／ m メール ／ j 日本語レベル（N1〜N5・わからない）／
+     jobs＝ 応募した求人の求人コードの一覧（いまは1件。複数同時の応募にしてもこのまま並べるだけ）
+   **読むのは `_applyReadPf()`、欄に直すのは `_applyPfVals()` の1箇所だけ**。本人があとから直せる。
+   ⚠️ 読んだら URL から pf を消す（ブラウザの履歴に個人情報を残さない）
+   送信したら、応募した求人に候補者をつなぎ（`candidate_job_progress`）、WordPress に知らせる（`_applyNotifyWp()`）
+   =========================================================================== */
+let _applyPf = null, _applyPfJobs = [];
+// 読んだ pf はそのタブの中だけに覚えておく（URL から消したあとで読み込み直しても、応募の番号が消えないように）。送信したら消す
+function _applyPfKey() { return 'kmt_apply_pf_' + ((_cndFormLink && _cndFormLink.token) || ''); }
+function _applyReadPf() {
+  const m = (location.hash || '').match(/[#&]pf=([A-Za-z0-9_-]+)/);
+  let raw = m ? m[1] : '';
+  if (m) {
+    try { sessionStorage.setItem(_applyPfKey(), raw); } catch(e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + location.hash.replace(/&pf=[A-Za-z0-9_-]+/, '')); } catch(e) {}
+  } else {
+    try { raw = sessionStorage.getItem(_applyPfKey()) || ''; } catch(e) {}
+  }
+  if (!/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+  try {
+    const b = raw.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b + '==='.slice((b.length + 3) % 4));
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+    return (o && typeof o === 'object') ? o : null;
+  } catch(e) { return null; }
+}
+function _applyPfVals(pf) {
+  const s = x => String(x == null ? '' : x).trim().slice(0, 200);
+  const v = {};
+  if (s(pf.n)) v.name = s(pf.n);
+  if (/^男/.test(s(pf.g))) v.gender = '男'; else if (/^女/.test(s(pf.g))) v.gender = '女';
+  const c = s(pf.c);
+  if (c) {
+    if (CAND_NATIONALITIES.includes(c)) v.nationality = c;
+    else { v.nationality = CAND_NAT_OTHER; if (c !== CAND_NAT_OTHER) v.nationality_other = c; }
+  }
+  const a = s(pf.a);
+  if (a === '国外' || a === '海外') v.domestic_overseas = CAND_LOCATIONS[1].v;
+  else if (a) { v.domestic_overseas = CAND_LOCATIONS[0].v; v.jp_address = a; }   // 都道府県まで入れて、続きを本人が書く
+  if (s(pf.t)) v.phone = s(pf.t);
+  if (s(pf.m)) v.email = s(pf.m);
+  if (/^N[1-5]$/i.test(s(pf.j))) v.jp_language_level = s(pf.j).toUpperCase();   // 「わからない」は空のまま
+  const hp = INQUIRY_SRCS.find(x => x.startsWith('ホームページ'));
+  if (hp) v.inquiry_source = hp;
+  return v;
+}
+// 応募した求人を案シスで探して、分野・職種を入れる（空のときだけ）。見つからない求人はつながない
+async function _applyPfLoadJobs() {
+  const codes = (Array.isArray(_applyPf && _applyPf.jobs) ? _applyPf.jobs : []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 10);
+  for (const code of codes) {
+    try {
+      const r = await sbFetch('job_progress?code=eq.' + encodeURIComponent(code) + '&is_deleted=not.eq.true&select=src_row,code,industry,job_type&limit=1');
+      if (r && r[0]) _applyPfJobs.push(r[0]);
+    } catch(e) {}
+  }
+  const j = _applyPfJobs[0];
+  if (!j) return;
+  _applyHarvest();
+  let changed = false;
+  if (!String(_applyVals.applicant_field || '').trim() && j.industry) { _applyVals.applicant_field = j.industry; changed = true; }
+  if (!String(_applyVals.job_category || '').trim() && j.job_type) { _applyVals.job_category = String(j.job_type).slice(0, 100); changed = true; }
+  if (changed && _applyPage === 0) renderApplyForm();
+}
+// 送信したら WordPress に知らせる（管理者へのメール。応募の番号があれば応募のメールと同じスレッドに入る）
+function _applyNotifyWp(candId) {
+  try {
+    const body = new URLSearchParams({ candidate_id: String(candId) });
+    if (_applyPf && _applyPf.e) body.set('e', String(_applyPf.e));
+    fetch(HP_SITE_URL + '/?rest_route=/kmt-entry/v1/done', { method:'POST', body, keepalive:true }).catch(() => {});
+  } catch(e) {}
 }
 
 function _applyFieldHtml(f) {
@@ -43904,6 +43989,16 @@ async function submitApplyForm() {
       body: JSON.stringify({ token: myToken, candidate_id: cand.id, kind: CAND_FORM_KIND, status:'open',
         created_by: APPLY_AUTO_BY, sent_to: row.name, label: _cndFormLink.token,
         answers: _applyVals, answered_at: at, answered_by: row.name, draft: _applyVals, draft_at: at }) });
+    // 🔗 求人サイトから応募した求人につなぐ（求人側の【👥 候補者リスト】にも入る。手で［求人に紐付け］したのと同じ形）
+    for (const j of (_applyPfJobs || [])) {
+      try {
+        await sbFetch('candidate_job_progress', { method:'POST', prefer:'return=minimal',
+          body: JSON.stringify({ candidate_id: cand.id, job_src_row: j.src_row, status: row.status, proposal_date: recv,
+            created_by: APPLY_AUTO_BY, updated_by: APPLY_AUTO_BY }) });
+      } catch(e) {}
+    }
+    _applyNotifyWp(cand.id);   // 📧 管理者に知らせる（WordPress が候補者を読み直してメールする）
+    try { sessionStorage.removeItem(_applyPfKey()); } catch(e) {}
     // どの募集リンクに最後に応募が来たかだけ残す（人数は数え直すので持たない）
     try {
       await sbFetch('candidate_form_links?id=eq.' + _cndFormLink.id, { method:'PATCH', prefer:'return=minimal',
@@ -59786,6 +59881,19 @@ async function copyJobLink(srcRow) {
   }
 }
 // 共有リンクで開かれたとき、その案件を開く（求人進捗の読み込み完了後に呼ぶ）
+// 🔗 #cand=<候補者の番号> で開かれたら、候補者管理を開いてその候補者を出す
+async function openCandFromShareLink() {
+  const m = (location.hash || '').match(/(?:^#|&)cand=([0-9a-f-]{36})/i);
+  if (!m) return false;
+  const id = m[1].toLowerCase();
+  if (!(allCandidates || []).some(x => x.id === id)) {
+    try { allCandidates = await sbFetch('candidates?select=*&is_deleted=not.eq.true&order=name.asc') || []; } catch(e) {}
+  }
+  if (!(allCandidates || []).some(x => x.id === id)) { showToast('⚠️ リンクの候補者が見つかりません（削除された可能性があります）', 'error'); return false; }
+  showScreen('candidates');
+  setTimeout(() => openCandidateModal(id), 500);
+  return true;
+}
 async function openJobFromShareLink() {
   const m = (location.hash || '').match(/job=([^&]+)/i);
   if (!m) return false;
@@ -88729,6 +88837,13 @@ const WHATS_NEW = [
   ]},
   { version:'ver.20261221.1', date:'2026-12-21', notify:true, screens:['candidates'], items:[
     '候補者一覧の上の件数ボタンに【担当未定】を足しました（結果待ちの右）。押すと人材担当がまだ決まっていない候補者だけが表示されます（ステータスのボタンと一緒に使えます）',
+  ]},
+  { version:'ver.20261220.1', date:'2026-12-20', notify:false, screens:[], items:[
+    '🔗 求人サイトからの募集フォームで、ページを読み込み直しても応募の情報が消えないようにしました',
+  ]},
+  { version:'ver.20261219.1', date:'2026-12-19', notify:true, screens:['candidates'], items:[
+    '🔗 求人サイト（work.k-m-t.jp）で応募した人には、自動返信メールで募集フォームのリンクが届くようになりました。応募フォームで入れた内容（氏名・性別・国籍・地域・電話・メール・日本語レベル）は最初から入っていて、問い合わせ元は「ホームページ」になります',
+    '募集フォームで送信されると、応募した求人に自動でつながります（求人の【👥 候補者リスト】にも出ます）。あわせて管理者にメールが届き、メールのリンクからその候補者を開けます',
   ]},
   { version:'ver.20261218.20', date:'2026-12-18', notify:true, screens:['candidates'], items:[
     '候補者管理に【⑤ 統計】を足しました。候補者数・提案待ち〜内定まで進んだ人数（全期間／月ごと）・担当ごとの対応件数・担当未定の件数・新規登録から提案待ちまでの日数を、グラフと数字で見られます',
