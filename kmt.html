@@ -23975,7 +23975,7 @@ function renderSingleMessage(m, opts) {
     ? '<span style="color:' + (isMine?'rgba(255,255,255,.7)':'#94a3b8') + ';font-style:italic;">🗑️ このメッセージは削除されました</span>'
     : stamp ? _stampHtml(stamp, 'msg')
     : (m.content ? renderMessageContent(m.content, isMine) : '');
-  const bodyHtml = fileHtml + bodyText;
+  const bodyHtml = fileHtml + bodyText + (isDeleted ? '' : _feeChatPanelHtml(m));
   const editedMark = (isEdited && !isDeleted) ? '<span style="font-size:10px;color:' + (isMine?'rgba(255,255,255,.6)':'#94a3b8') + ';margin-left:4px;">(編集済)</span>' : '';
 
   const _replyMsgId = m.reply_to?.message_id || null;
@@ -26462,7 +26462,7 @@ function buildWorkersScreen() {
     <button id="wsTab_cv" class="ws-tab" onclick="switchWorkersScreenTab('cv')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>認定・変更状況</span></button>
     <button id="wsTab_apply" class="ws-tab" onclick="switchWorkersScreenTab('apply')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h6"/></svg><span>申請記録</span></button>
     <button id="wsTab_tokutei" class="ws-tab" onclick="switchWorkersScreenTab('tokutei')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>通算期間リスト</span></button>
-    <button id="wsTab_fee" class="ws-tab" onclick="switchWorkersScreenTab('fee')" title="在留許可手数料の決済リンクを企業・人材に案内したか"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>手数料の案内</span></button>
+    <button id="wsTab_fee" class="ws-tab" onclick="switchWorkersScreenTab('fee')" title="在留許可手数料の決済リンクを企業・人材に案内したか"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>手数料支払状況</span></button>
     <button id="wsTab_guide" class="ws-tab ws-guide-tab" onclick="switchWorkersScreenTab('guide')" title="外国人材の各リストの使い方・自動反映のきまり"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>使い方</span></button>
   </div>
   <div id="wsTab_guide_panel" style="display:none;"></div>
@@ -28920,7 +28920,7 @@ function switchWorkersScreenTab(name) {
   if(name!=='apply' && typeof _applyDirty!=='undefined' && _applyDirty.size>0){ _applyUnsavedPrompt(()=>switchWorkersScreenTab(name)); return; }
   { // 🪜 前のタブに戻れるように積む（いま開いているタブは画面から読む）
     const prev = WS_TABS.find(t => { const pn = document.getElementById('wsTab_'+t+'_panel'); return pn && pn.style.display !== 'none'; });
-    if (prev && prev !== name) navPushSub({ list:'一覧', renewal:'更新状況', cv:'認定・変更状況', apply:'申請記録', tokutei:'通算期間リスト', fee:'手数料の案内', guide:'使い方' }[prev], () => switchWorkersScreenTab(prev));
+    if (prev && prev !== name) navPushSub({ list:'一覧', renewal:'更新状況', cv:'認定・変更状況', apply:'申請記録', tokutei:'通算期間リスト', fee:'手数料支払状況', guide:'使い方' }[prev], () => switchWorkersScreenTab(prev));
   }
   WS_TABS.forEach(t => {
     const btn = document.getElementById('wsTab_'+t);
@@ -50884,7 +50884,7 @@ function updateMailReqAlerts() {
 setInterval(() => { if (currentUser && !document.hidden) loadMailReqAlert().catch(() => {}); }, 180000);
 
 /* ===========================================================================
-   💴 在留許可手数料の案内（外国人材の【手数料の案内】タブ ／ 実体 visa_fee_notices）
+   💴 在留許可手数料の支払状況（外国人材の【手数料支払状況】タブ ／ 実体 visa_fee_notices）
    ・大房から人材チャットに届く「◯◯さんの手数料の決済リンクが届きました！」（本文が @全員）を、
      DB のトリガー trg_visa_fee_notice（_visa_fee_notice_from_msg）が1件＝1行にして入れる（完了報告の r= が token・一意）
    ・KMT が持つのは **企業・人材に案内したか**（guide_status＝todo/done・guide_to・guide_method・guided_at・guided_by・note）だけ
@@ -50907,6 +50907,69 @@ function _feeNoticeIsMine(r){
   return _renHasName(co.main_staff, me) || _renHasName(co.sub_staff, me) || _renHasName(w.staff, me);
 }
 function _feeTodoOf(r){ return r.guide_status !== 'done' && !_feePaid(r); }
+// 💬 チャットからの「案内します」＝ guide_status 'doing'（まだ未案内に数える）。言い方は _feeStateText() の1箇所
+function _feeStateText(r){
+  const dt = r.guided_at ? String(r.guided_at).slice(5, 10).replace('-', '/') : '';
+  if (r.guide_status === 'done') return '案内済み（' + [r.guide_to, r.guide_method].filter(Boolean).join('・') + (dt ? ' ' + dt : '') + (r.guided_by ? ' ' + r.guided_by : '') + '）';
+  if (r.guide_status === 'doing') return '案内します（' + (r.guided_by || '') + (dt ? ' ' + dt : '') + '）';
+  return '未案内';
+}
+// 💬 チャットの決済リンクのメッセージ → その行（chat_message_id → 無ければ本文の r= の token）
+function _feeOfMsg(m){
+  if (!m || !m.content || m.content.indexOf('決済リンクが届きました') < 0) return null;
+  const r = _feeNotices.find(x => x.chat_message_id === m.id); if (r) return r;
+  const t = (m.content.match(/form\/pay\/\?r=([0-9a-f]+)/) || [])[1];
+  const hit = t ? (_feeNotices.find(x => x.token === t) || null) : null;
+  // 届いたばかりでまだ読んでいない決済リンク → 1回だけ読み直してチャットを描き直す
+  if (!hit && t && !_feeLazy[t]) { _feeLazy[t] = 1; setTimeout(() => loadFeeNotices().then(() => { if (_feeNotices.some(x => x.token === t) && currentRoom && currentRoom.id) loadChatMessages(currentRoom.id); }).catch(() => {}), 800); }
+  return hit;
+}
+const _feeLazy = {};
+// 💬 決済リンクのメッセージの下に出す枠（状態＋［案内します］［案内済み］［支払状況を開く］）
+function _feeChatPanelHtml(m){
+  const r = _feeOfMsg(m); if (!r) return '';
+  const done = r.guide_status === 'done', doing = r.guide_status === 'doing', paid = _feePaid(r);
+  const col = done ? '#15803d' : doing ? '#b45309' : '#dc2626';
+  const b = (on, l, prim) => '<button onclick="event.stopPropagation();' + on + '" style="font-size:11.5px;padding:3px 10px;border-radius:7px;cursor:pointer;font-weight:700;border:1.5px solid #8ec5ef;background:' + (prim ? 'var(--bar-grad)' : '#fff') + ';color:' + (prim ? '#fff' : 'var(--txt)') + ';">' + l + '</button>';
+  return '<div style="margin-top:8px;padding:7px 9px;border:1px solid #8ec5ef;border-radius:8px;background:#f4f9fe;color:var(--txt);font-size:12px;">'
+    + '<div style="margin-bottom:5px;"><b>手数料支払状況：</b><span style="color:' + col + ';font-weight:700;">' + esc(_feeStateText(r)) + '</span>'
+    + (paid ? '　<span style="color:#15803d;font-weight:700;">大房：支払済み</span>' : '') + '</div>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+    + (!done && !doing ? b("feeChatMark('" + r.id + "','doing')", '案内します', false) : '')
+    + (!done ? b("feeChatMark('" + r.id + "','done')", '案内済み', true) : '')
+    + b("openFeeStatusPage('" + r.id + "')", '支払状況を開く', false)
+    + '</div></div>';
+}
+// 💬 チャットから［案内します］［案内済み］＝ 状態を書いて、その決済リンクのメッセージへの返信を1件送る（_feeChatPost）
+async function feeChatMark(id, kind){
+  const r = _feeNotices.find(x => x.id === id); if (!r) return;
+  if (kind === 'done') return openFeeNotice(id, { fromChat:true });
+  const patch = { guide_status:'doing', guided_at:new Date().toISOString(), guided_by:_curUserName(), updated_at:new Date().toISOString(), updated_by:_curUserName() };
+  try {
+    await sbFetch('visa_fee_notices?id=eq.' + id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify(patch) });
+    Object.assign(r, patch);
+    await _feeChatPost(r, '案内します（担当：' + _curUserName() + '）');
+    updateFeeNoticeAlerts(); if (document.getElementById('feeNoticeArea')) renderFeeNotices();
+    showToast('「案内します」をチャットに送りました', 'success');
+  } catch (e) { showToast('❌ 送れませんでした: ' + e.message, 'error'); }
+}
+async function _feeChatPost(r, what){
+  if (!r.chat_room_id) return;
+  const me = _curUserName();
+  const content = '【手数料支払状況】' + (r.worker_name || '') + ' さんの決済リンク（期限 ' + (r.deadline ? r.deadline.replace(/-/g, '/') : '-') + '）→ ' + what;
+  const reply = r.chat_message_id ? { message_id:r.chat_message_id, sender_name:'大房', content:(r.worker_name || '') + 'さんの手数料の決済リンクが届きました！' } : null;
+  await sbFetch('chat_messages', { method:'POST', prefer:'return=minimal', body: JSON.stringify({
+    room_id:r.chat_room_id, chat_room_id:r.chat_room_id, sender_id:currentUser?.id || null, sender_name:me || '',
+    content, mentions:[], reply_to:reply, created_at:new Date().toISOString() })});
+  try { await sbFetch('chat_rooms?id=eq.' + r.chat_room_id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({ updated_at:new Date().toISOString() }) }); } catch (e) {}
+  if (currentRoom && currentRoom.id === r.chat_room_id) { try { await loadChatMessages(currentRoom.id); } catch (e) {} }
+}
+// 💬 チャットから【手数料支払状況】を開く（その行を光らせる）
+function openFeeStatusPage(id){
+  _feeUI.st = 'all'; _feeUI.mine = false; _feeUI.q = ''; _feeFlashId = id;
+  showScreen('workers'); setTimeout(() => switchWorkersScreenTab('fee'), 300);
+}
+let _feeFlashId = null;
 async function loadFeeNotices(){
   if (!currentUser) return;
   try { _feeNotices = await sbFetch('visa_fee_notices?select=*&order=deadline.asc.nullslast') || []; }
@@ -50949,7 +51012,7 @@ function renderFeeNotices(){
   const cnt = f => _feeNotices.filter(f).length;
   const btn = (k, l, n) => `<button onclick="setFeeUI('st','${k}')" style="padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #8ec5ef;background:${_feeUI.st === k ? '#e6f2fc' : '#fff'};color:var(--txt);">${l}（${n}）</button>`;
   area.innerHTML = `
-    <div style="font-size:12px;color:var(--gray-600);margin-bottom:8px;line-height:1.6;">大房から人材チャットに届いた「手数料の決済リンク」の一覧です（届いたら自動で入ります）。企業・人材に案内したら［案内済みにする］で、だれに・どの方法で・いつ案内したかを残してください。<br>右の【大房の記録】は大房への完了報告（参考）です。</div>
+    <div style="font-size:12px;color:var(--gray-600);margin-bottom:8px;line-height:1.6;">大房から人材チャットに届いた「手数料の決済リンク」の一覧です（届いたら自動で入ります）。企業・人材に案内したら［案内済みにする］で、だれに・どの方法で・いつ案内したかを残してください。チャットの決済リンクのメッセージの下の［案内します］［案内済み］からも入れられます（チャットにも返信が残ります）。<br>右の【大房の記録】は大房への完了報告（参考）です。</div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
       ${btn('todo', '未案内', cnt(_feeTodoOf))}${btn('done', '案内済み', cnt(r => r.guide_status === 'done'))}${btn('all', 'すべて', _feeNotices.length)}
       <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;margin-left:6px;"><input type="checkbox" ${_feeUI.mine ? 'checked' : ''} onchange="setFeeUI('mine',this.checked)">自分の担当だけ</label>
@@ -50974,13 +51037,14 @@ function _renderFeeNoticeRows(){
       const w = _feeWk[r.worker_id] || {}, co = _feeCoOf(r), n = _feeDaysLeft(r), o = _feeOfusa[r.token];
       const red = _feeUrgent(r);
       const dl = r.deadline ? `<b style="${red ? 'color:#dc2626;' : ''}">${r.deadline.replace(/-/g, '/')}</b><div style="font-size:10.5px;${red ? 'color:#dc2626;font-weight:700;' : 'color:var(--gray-500);'}">${n < 0 ? '期限切れ（' + (-n) + '日超過）' : n === 0 ? '今日が期限' : 'あと' + n + '日'}</div>` : '-';
-      const g = r.guide_status === 'done'
+      const g = r.guide_status === 'doing' ? `<span style="color:#b45309;font-weight:700;">案内します</span><div style="font-size:10.5px;color:var(--gray-500);">${r.guided_at ? r.guided_at.slice(0, 10).replace(/-/g, '/') : ''} ${esc(r.guided_by || '')}</div>`
+        : r.guide_status === 'done'
         ? `<span style="color:#15803d;font-weight:700;">案内済み</span><div style="font-size:11px;">${esc(r.guide_to || '')}${r.guide_method ? '・' + esc(r.guide_method) : ''}</div><div style="font-size:10.5px;color:var(--gray-500);">${r.guided_at ? r.guided_at.slice(0, 10).replace(/-/g, '/') : ''} ${esc(r.guided_by || '')}</div>`
         : `<span style="color:#dc2626;font-weight:700;">未案内</span>`;
       const of = !o ? '<span style="color:var(--gray-400);">記録なし</span>'
         : o.fee_status === 'paid' ? `<span style="color:#15803d;font-weight:700;">支払済み</span><div style="font-size:10.5px;color:var(--gray-500);">${o.fee_reported_at ? '報告 ' + String(o.fee_reported_at).slice(0, 10).replace(/-/g, '/') : ''}${o.fee_report_payer ? '（' + esc(o.fee_report_payer) + '）' : ''}</div>`
         : `<span style="color:#b45309;font-weight:700;">未報告</span>`;
-      return `<tr style="${red ? 'background:#fff5f5;' : ''}">
+      return `<tr data-feeid="${r.id}" style="${red ? 'background:#fff5f5;' : ''}">
         <td style="${td}">${dl}</td>
         <td style="${td}"><a href="javascript:void(0)" onclick="openWorkerModal('${r.worker_id}')" style="font-weight:700;">${esc(r.worker_name || w.name || '')}</a><div style="font-size:10.5px;color:var(--gray-500);">${esc(w.management_no || '')}${w.staff ? '　人材担当 ' + esc(w.staff) : ''}</div></td>
         <td style="${td}">${esc(co.name || '')}<div style="font-size:10.5px;color:var(--gray-500);">メイン ${esc(co.main_staff || '-')}${co.sub_staff ? '／サブ ' + esc(co.sub_staff) : ''}</div></td>
@@ -50989,13 +51053,18 @@ function _renderFeeNoticeRows(){
         <td style="${td}">${of}</td>
         <td style="${td}white-space:nowrap;"><button class="btn ${r.guide_status === 'done' ? 'btn-secondary' : 'btn-primary'}" style="font-size:11.5px;padding:4px 10px;" onclick="openFeeNotice('${r.id}')">${r.guide_status === 'done' ? '直す' : '案内済みにする'}</button>${r.chat_room_id ? `<div><a href="javascript:void(0)" onclick="_pendingChatRoomId='${r.chat_room_id}';showScreen('chat')" style="font-size:10.5px;">チャットを開く</a></div>` : ''}</td>
       </tr>`; }).join('')}</tbody></table></div>`;
+  if (_feeFlashId) {
+    const tr = box.querySelector('tr[data-feeid="' + _feeFlashId + '"]'); _feeFlashId = null;
+    if (tr) { tr.scrollIntoView({ block:'center' }); tr.style.transition = 'background .4s'; tr.style.background = '#fff3b0'; setTimeout(() => tr.style.background = '', 2200); }
+  }
 }
-function openFeeNotice(id){
+function openFeeNotice(id, opt){
   const r = _feeNotices.find(x => x.id === id); if (!r) return;
   const done = r.guide_status === 'done';
   const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  _feeModalFromChat = !!(opt && opt.fromChat);
   const sel = (nm, opts, cur) => `<select id="${nm}" class="form-input">${opts.map(o => `<option${o === cur ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-  showGenModal('feeNoticeModal', '在留許可手数料の案内 — ' + (r.worker_name || ''), `
+  showGenModal('feeNoticeModal', '在留許可手数料の支払状況 — ' + (r.worker_name || ''), `
     <div style="font-size:12px;color:var(--gray-600);margin-bottom:10px;">${esc(r.permit || '')}　${r.amount != null ? Number(r.amount).toLocaleString() + '円' : ''}　期限 ${r.deadline ? r.deadline.replace(/-/g, '/') : '-'}</div>
     <div class="form-group"><label class="form-label">案内した相手</label>${sel('fn_to', FEE_NOTICE_TO, r.guide_to || FEE_NOTICE_TO[0])}</div>
     <div class="form-group"><label class="form-label">案内の方法</label>${sel('fn_method', FEE_NOTICE_METHODS, r.guide_method || FEE_NOTICE_METHODS[0])}</div>
@@ -51004,9 +51073,10 @@ function openFeeNotice(id){
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
       ${done ? `<button class="btn btn-secondary" onclick="saveFeeNotice('${id}', false)" style="margin-right:auto;">未案内に戻す</button>` : ''}
       <button class="btn btn-secondary" onclick="closeGenModal('feeNoticeModal')">閉じる</button>
-      <button class="btn btn-primary" onclick="saveFeeNotice('${id}', true)">💾 案内済みにする</button>
+      <button class="btn btn-primary" onclick="saveFeeNotice('${id}', true)">💾 案内済みにする${opt && opt.fromChat ? '（チャットにも送る）' : ''}</button>
     </div>`);
 }
+let _feeModalFromChat = false;
 async function saveFeeNotice(id, done){
   const g = k => (document.getElementById(k) || {}).value || '';
   const d = g('fn_date');
@@ -51017,7 +51087,11 @@ async function saveFeeNotice(id, done){
   patch.updated_at = new Date().toISOString(); patch.updated_by = _curUserName();
   try {
     await sbFetch('visa_fee_notices?id=eq.' + id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify(patch) });
-    Object.assign(_feeNotices.find(x => x.id === id) || {}, patch);
+    const _r = _feeNotices.find(x => x.id === id) || {};
+    Object.assign(_r, patch);
+    if (done && _feeModalFromChat) { try { await _feeChatPost(_r, '案内済み（' + [patch.guide_to, patch.guide_method].filter(Boolean).join('・') + '）'); } catch (e) { showToast('チャットに送れませんでした: ' + e.message, 'error'); } }
+    else if (currentRoom && currentRoom.id === _r.chat_room_id) { try { await loadChatMessages(currentRoom.id); } catch (e) {} }
+    _feeModalFromChat = false;
     closeModalAfterSave('feeNoticeModal', () => closeGenModal('feeNoticeModal'));
     renderFeeNotices(); updateFeeNoticeAlerts();
     showToast(done ? '✅ 案内済みにしました' : '未案内に戻しました', 'success');
@@ -89017,9 +89091,10 @@ function _doForceReloadNow() {
 // notify:false は履歴のみ表示(右上トースト通知を出さない)
 const WHATS_NEW = [
   { version:'ver.20261222.1', date:'2026-12-22', notify:true, screens:['workers','my_account'], items:[
-    '外国人材に【⑥ 手数料の案内】タブを足しました。大房からチャットに届く「手数料の決済リンク」が自動で一覧に入ります（期限の近い順・期限まで3日を切ると赤）',
+    '外国人材に【⑥ 手数料支払状況】タブを足しました。大房からチャットに届く「手数料の決済リンク」が自動で一覧に入ります（期限の近い順・期限まで3日を切ると赤）',
     '企業・人材に案内したら［案内済みにする］を押して、だれに（企業／人材／両方）・どの方法で・いつ案内したかを残してください。右に大房への完了報告（支払済みなど）も参考で出ます',
     'まだ案内していないものは、その企業のメイン・サブ担当、人材担当、総務の上の🔔とマイページのアラートに出ます（大房で支払済みになったものは出ません）',
+    'チャットの決済リンクのメッセージの下に［案内します］［案内済み］［支払状況を開く］を出しました。押すとチャットに返信が送られ、【手数料支払状況】にもそのまま反映されます',
   ]},
   { version:'ver.20261221.6', date:'2026-12-21', notify:true, screens:['mail_list'], items:[
     'メール送信で、企業名を検索しても選んだチェックが消えないようにしました（全選択 → 検索して送らない企業のチェックを外す、ができます）。［全選択］［解除］は、いま一覧に出ている企業だけに効きます',
