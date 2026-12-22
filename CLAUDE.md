@@ -6640,6 +6640,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 💬 **チャットの決済リンクのメッセージの下の枠＝ `_feeChatPanelHtml(m)` の1箇所**（`renderSingleMessage` の bodyHtml の最後。行を引くのは `_feeOfMsg()`＝ chat_message_id → 本文の r=。まだ読んでいなければ1回だけ読み直す＝ `_feeLazy`）。
   ［案内します］＝ `feeChatMark(id,'doing')`（`guide_status`＝doing・まだ未案内に数える）／［案内済み］＝ `openFeeNotice(id,{fromChat:true})` → 保存で done／どちらもその決済リンクへの返信を1件送る＝ `_feeChatPost()`（本文は「【手数料支払状況】…→ 案内します／案内済み」。⚠️ 「決済リンクが届きました」「form/pay/?r=」を本文に入れない＝ トリガーが拾うため）。
   ［支払状況を開く］＝ `openFeeStatusPage(id)`（その行を光らせる＝ `_feeFlashId`）。状態の言い方は `_feeStateText()` の1箇所
+- ✅ **支払済みは `_feePaid()` の1箇所だけ**＝ 大房で支払済み ／ KMT側で確かめた（`visa_fee_notices.paid_at` / `paid_by`。案内の画面の［支払済み（KMTで確認した）］＝ `saveFeeNotice` が書く）。2026/12/22 に KAKAN SUKANDI さんを KMT確認で支払済みにした
 - 🗂 **タブは `FEE_TABS` の1箇所だけ**＝ 未案内（`_feeTodoOf`）／未支払（案内済み・大房でまだ支払済みでない）／完了（大房で支払済み＝ `_feePaid`）／すべて。読むのは `_feeTabOf()`
 - 💴 **［手数料について］＝ `openFeeInfo()`**（O-Link と同じ料金表＋入管庁のリンク）。金額は `FEE_INFO_OLD` / `FEE_INFO_TABLE` / `FEE_INFO_PR_NEW`、リンクは `FEE_INFO_LINKS`、表は `_feeInfoHtml()` の1箇所だけ（画像は使わない）
 - ⚠️ 大房のメッセージの書き方（許可の内容：／お支払い金額：／お支払い期限：／お支払いはこちら：／form/pay/?r=）が変わったら、トリガーの正規表現も直すこと
