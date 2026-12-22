@@ -4962,6 +4962,13 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 📎 写真は **Ctrl+V の貼り付け（入力欄に書いている途中でも）／ドラッグ／ファイル選択**＝ 入れるのは `srAddFiles()` の1箇所。
   上げるのは保存のとき（`_srUploadFiles()`＝チャットの添付と同じ GAS → チャット用フォルダー）。
   ⚠️ **1件も入らなかったときだけ「文章だけ保存しますか？」とたずねる**（書いた文を捨てない）
+- 🗂 **区分（KMTシステム／求人サイト）＝ `system_requests.category`（既定 system）。選択肢は `SR_CATS` / `SR_SITE_SCREENS` / `SR_KMT_FIELDS` の一かたまりだけ**＝ 一覧のいちばん上のタブ（`#srCats`・数字はその区分の未完了）、選んでいる区分は `_srUI.cat`（`_srInTab()` の先頭で見る）。
+  求人サイトのときだけ【画面】（`site_screen`）【KMTシステム項目】（`kmt_field`・有／無／未確認）の列と画面の絞り込み（`_srUI.screen`・`#srScreenChips`）。要望を書く画面の区分は `srf_category`（`srCatChange()` が欄を出し入れ）。
+  求人サイトの必須＝ 画面・具体的にどんな機能か・なにが解決されるか（`saveSysReq` の先頭）。番号・通知・アラート・マイページの数え方は区分を問わず今までどおり。管理者用のタブは KMTシステムだけ
+  - 📥 2026/12/22 に求人サイトの要望9件を入れた（`source`＝`job_site_init`・No.379〜387。依頼者は登録ユーザーと合わないので空にして、コメントに依頼元。戻すときは source で消す）
+- 🌐 **求人サイトの要望リストの外部用リンク（`#srext=<token>`・ログインなし・パスワードあり）**＝ リンクは `sr_ext_links`（RLS 有効・ポリシーなし）、発行・停止・パスワードは管理者だけ＝ `sr_ext_admin_create` / `_list` / `_close` / `_set_pass`（画面は求人サイトのタブの［外部用リンク］＝ `openSrExtLinks()`・案内文は `SR_EXT_MSG`）。
+  外部ページは `openSrExtByToken()`＝ お名前とパスワード（この端末に覚える）→ 社内と同じ `buildSysReqScreen()` / `renderSysReqList()` / `openSysReqModal()` を **`_srExt`** を立てて使う（区分は求人サイトに固定・削除なし・お願い先なし）。
+  読み書きは DB の `sr_ext_list` / `sr_ext_save`（`_srExtSave()` の1箇所。`_srPatch` と新規の保存が通る）＝ 区分が求人サイトで管理者リストでない要望だけ・書ける列は関数が決める（区分は変えられない）。直した人は「名前（外部）」（`updated_ext`=true）
 - 🔐 **タブ【管理者用】は別のリスト＝ `system_requests.admin_list`（`admin_list_at` / `admin_list_by`）が true の未完了だけ**（依頼者・なにが解決されるか・コメントの列なし。列の出し入れは `adm` の1つ）。
   **見えるのも・移すのも・戻すのも管理者だけ＝ `_srIsAdmin()` の1箇所**（⚠️ 管理者でない人には、`admin_list` の要望は【すべて】や検索にも出さない＝ `_srInTab` の先頭）。
   移す・戻すのは **`srBulkMove(toAdmin)` の1箇所**（未完了／管理者用のタブで行を選ぶ → ［🔐 管理者リストへ移動］／［↩ 未完了リストへ戻す］）。移した要望は【📋 未完了】から消える
