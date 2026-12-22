@@ -6630,6 +6630,14 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 売上管理でその月の行を消すと `_saleRecurSkip()` が `skip_months` に入れて作り直さない。すでに入った行は設定を直しても書き替えない
 - 設定画面は `openSaleRecurring()` / `renderSaleRecurring()` / `saveSaleRecurring()`。削除は論理削除（`SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方）
 
+### 💴 在留許可手数料の案内（外国人材の【⑥ 手数料の案内】タブ ／ 実体 `visa_fee_notices`）
+
+- 大房から人材チャットに入る「◯◯さんの手数料の決済リンクが届きました！」（本文が @全員・`mentions` は空）を、**KMT DB のトリガー `trg_visa_fee_notice`（`_visa_fee_notice_from_msg()`）が1件＝1行にして入れる**（一意は完了報告のURLの `r=`＝ `token`。人材・企業は部屋から。失敗してもチャットの書き込みは止めない）。2026/12/22 に前の32件も入れた
+- KMT が持つのは **企業・人材に案内したかだけ**＝ `guide_status`（todo／done）・`guide_to`（`FEE_NOTICE_TO`）・`guide_method`（`FEE_NOTICE_METHODS`）・`guided_at` / `guided_by`・`note`。書くのは `saveFeeNotice()` の1箇所（入力は `openFeeNotice()`）
+- 大房側の記録（支払済み・完了報告の日時・払った人）は参考＝ 大房DBの **`kmt_fee_status(p_tokens)`**（`shinsa_archive.fee_report_token` で引く・読むだけ・300件まで）を `ofusaRpc` で読む。⚠️ 大房の「報告済み」は KMT への報告なので、案内したかの判定には使わない（支払済みのものだけ未案内から外す＝ `_feeTodoOf()`）
+- 🔔 **未案内の判定は `_feeTodoOf()`、だれに出すかは `_feeNoticeIsMine()` の1箇所だけ**（その企業のメイン・サブ担当・人材担当＝ `_renHasName`／`FEE_NOTICE_ALL_TEAMS`＝総務は全件）。上の🔔 `#feeNoticeAlerts`・マイページ `#myFeeNoticeAlerts`＝ `updateFeeNoticeAlerts()`。期限まで `FEE_NOTICE_SOON_DAYS`(3)日を切ったら点滅。読み込みは `loadFeeNotices()`（起動時・マイページ・5分ごと・タブを開いたとき）
+- ⚠️ 大房のメッセージの書き方（許可の内容：／お支払い金額：／お支払い期限：／お支払いはこちら：／form/pay/?r=）が変わったら、トリガーの正規表現も直すこと
+
 ### 💴 支援委託費の表（人材 × 月）
 
 - セルの操作は2つ。**クリック＝確定の付け外し／ダブルクリック＝編集**。
