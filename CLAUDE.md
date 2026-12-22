@@ -4965,6 +4965,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🗂 **区分（KMTシステム／求人サイト）＝ `system_requests.category`（既定 system）。選択肢は `SR_CATS` / `SR_SITE_SCREENS` / `SR_KMT_FIELDS` の一かたまりだけ**＝ 一覧のいちばん上のタブ（`#srCats`・数字はその区分の未完了）、選んでいる区分は `_srUI.cat`（`_srInTab()` の先頭で見る）。
   求人サイトのときだけ【画面】（`site_screen`）【KMTシステム項目】（`kmt_field`・有／無／未確認）の列と画面の絞り込み（`_srUI.screen`・`#srScreenChips`）。要望を書く画面の区分は `srf_category`（`srCatChange()` が欄を出し入れ）。
   求人サイトの必須＝ 画面・具体的にどんな機能か・なにが解決されるか（`saveSysReq` の先頭）。番号・通知・アラート・マイページの数え方は区分を問わず今までどおり。管理者用のタブは KMTシステムだけ
+  - 🖊 **【画面】の選択肢は社内のユーザーならだれでも直せる＝ `app_settings.sr_site_screens`（文字の配列）。読むのは `srSiteScreens()` の1箇所だけ**（既定は `SR_SITE_SCREENS`。外部ページは `sr_ext_list` の `screens` で受け取る）。
+    編集は `openSrScreenEdit()` → `srSaveScreens()`（名前を直すと、その名前の要望の `site_screen` も一緒に書き替える。外した名前の要望はそのまま残る）。外部の方は直せない
   - 📥 2026/12/22 に求人サイトの要望9件を入れた（`source`＝`job_site_init`・No.379〜387。依頼者はあとで全部ナディにした。戻すときは source で消す）
 - 🌐 **求人サイトの要望リストの外部用リンク（`#srext=<token>`・ログインなし・パスワードあり）**＝ リンクは `sr_ext_links`（RLS 有効・ポリシーなし）、発行・停止・パスワードは管理者だけ＝ `sr_ext_admin_create` / `_list` / `_close` / `_set_pass`（画面は求人サイトのタブの［外部用リンク］＝ `openSrExtLinks()`・案内文は `SR_EXT_MSG`）。
   🔑 **1本のリンク＝1人のユーザー**＝ 発行するとき名前（`label`）が必須で、それがユーザー名（`_srExt.name`）。DB の `sr_ext_save` も記録する名前を label から取る（「（外部）」は付けない＝ 社内のユーザーと同じ形で残る）。
