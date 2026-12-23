@@ -2129,7 +2129,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - `max_page` は `CAND_APPLY_MAX_PAGE_DEF` にするので、履歴書①・人材資料まで全部見られる
   - ログインしている人しか開けない（`#candform=` のような外から開く道は作っていない）
 
-- 📮 **【求人の問い合わせ元】＝ `candidates.inquiry_source`（1列）。選択肢は `INQUIRY_SRCS`（＋ `INQUIRY_SRC_OTHER`）の1箇所だけ**＝ 募集フォームの1ページ目・就労希望の下の別の枠（必須・`APPLY_P0` の `t:'src'`）／候補者情報の「希望・就労条件」の下。
+- 📮 **【求人の問い合わせ元】＝ `candidates.inquiry_source`（1列）。選択肢は `INQUIRY_SRCS`（＋ `INQUIRY_SRC_OTHER`）の1箇所だけ**（2026/12/23〜 Facebook／Instagram／Whatsapp／Tiktok／ホームページ（KMT Works ウェブサイト）／知り合いなどからの紹介。項目名は `INQUIRY_SRC_LABEL`＝「どこでこの求人を知りましたか？」。前の「SNS（…）」で入っている値は `INQUIRY_SRCS_OLD` で「（前の選択肢）」として読む。ホームページの値は同じ日に DB も新しい書き方にそろえた）＝ 募集フォームの1ページ目・就労希望の下の別の枠（必須・`APPLY_P0` の `t:'src'`）／候補者情報の「希望・就労条件」の下。
   候補者一覧の絞り込み `cFilterInq`（全国籍の右）＝ 選択肢は `inqSrcFilterOptionsHtml()`、当たり方は `_inqSrcHit(c, f)`（'__other'＝その他／'__none'＝未記入）。ステータスの件数（`renderCandStatusCounts`）も同じ絞り込みに従う
   欄は `inqSrcInputHtml(prefix, cur)`、読むのは `_inqSrcRead(prefix)`、その他は「その他：◯◯」の形（`_inqSrcParse` / `_inqSrcValue`）。訳は `EXT_FORM_I18N`（番号つきの選択肢は `_extTr` が番号を外して引く）
 - 🚫 **二重送信を止めるのは2つ**＝ 画面は `submitApplyForm()` の `_applySending`（送信中はボタンも押せない）／DB はトリガー `trg_candidates_block_dup`（`_candidates_block_dup()`）＝
