@@ -916,6 +916,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   結び付いたメールがある候補者は②候補者一覧（KMTWorks）に出る（`_candIsKw()`）＝ ②の一覧の右に「メール受信」の欄（`_candMailCellHtml()`＝ 求人コード・状況・提案・担当）、上に未登録の応募（`_candKwMailBandHtml()`）。
   状況・提案・担当はメールの列のまま＝ どちらの画面も同じ関数で書き、描き直しは `_mailRerender()` の1箇所。メール受信の画面の［候補者］欄＝ `_mailCandCellHtml()`（［候補者に登録］＝ `mailCandRegister()`／手で結ぶ＝ `mailCandLink()`／外す＝ `mailCandUnlink()`）
 - ➡️ 絞り込みの行の［② 候補者一覧（KMTWorks）へ］＝ `goCandKwList()`（候補者管理を開いて、できたら `setCandidateTab('kw')`）
+- 🚫 **件名も本文もまったく同じメールは入れない＝ DB のトリガー `trg_mail_inbox_skip_dup`（`_mail_inbox_skip_dup()`。BEFORE INSERT で黙って捨てる＝ GAS には今までどおり入ったと返る）**。
+  > ⚠️ 2026/12/22 に同じ応募のメールが Gmail に2通届き、`gmail_id`（送信日時）がちがうので2件入っていた（12/23 に1件消した）
 - 本文から項目（求人コード・お名前・国籍・電話…）を読むのは **`_mailParse(body)` の1箇所だけ**。求人コード → 求人案件は `_mailJobOf()`。状況の選択肢は `MAIL_STATUSES`
 
 ### 🌏 一覧の国籍（求人管理リスト・売上見込み）
@@ -2110,6 +2112,9 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 📮 **【求人の問い合わせ元】＝ `candidates.inquiry_source`（1列）。選択肢は `INQUIRY_SRCS`（＋ `INQUIRY_SRC_OTHER`）の1箇所だけ**＝ 募集フォームの1ページ目・就労希望の下の別の枠（必須・`APPLY_P0` の `t:'src'`）／候補者情報の「希望・就労条件」の下。
   候補者一覧の絞り込み `cFilterInq`（全国籍の右）＝ 選択肢は `inqSrcFilterOptionsHtml()`、当たり方は `_inqSrcHit(c, f)`（'__other'＝その他／'__none'＝未記入）。ステータスの件数（`renderCandStatusCounts`）も同じ絞り込みに従う
   欄は `inqSrcInputHtml(prefix, cur)`、読むのは `_inqSrcRead(prefix)`、その他は「その他：◯◯」の形（`_inqSrcParse` / `_inqSrcValue`）。訳は `EXT_FORM_I18N`（番号つきの選択肢は `_extTr` が番号を外して引く）
+- 🚫 **二重送信を止めるのは2つ**＝ 画面は `submitApplyForm()` の `_applySending`（送信中はボタンも押せない）／DB はトリガー `trg_candidates_block_dup`（`_candidates_block_dup()`）＝
+  氏名が同じで、id・作成／更新日時・作成者・削除の列を除いた中身がまったく同じ候補者（削除ずみは除く）がいれば `DUP_CAND` で止める（記入待ちの仮の行は対象外）。画面は DUP_CAND なら「同じ内容ですでに送信されています」
+  > ⚠️ 2026/12/22〜23 に1秒の中に2〜3回送られて、同じ候補者が並んでいた（4名）。12/23 に最初の1件を残してあとを論理削除し、続きリンクは残した1件へ付け替えた
 - 🌏 **国籍の選択肢は `CAND_NATIONALITIES` の1箇所だけ**（＋ `CAND_NAT_OTHER`）。
   以前は履歴書の中に直に書いてあり**ネパールが抜けていた**。
   履歴書の国籍欄・候補者一覧の絞り込み・募集フォームが同時に追従する。
