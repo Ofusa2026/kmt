@@ -753,6 +753,9 @@ STOCK のような「メンバーだけが見られるノートの入れ物」�
 - WEB作成事業部は部長なし（書けるのは管理者だけ）
 - 💬 **課題ごとの「改善点の意見」＝ `org_issue_opinions`（課題 × 人で1行・一意は issue_id,user_id）**。書けるのは部長・リーダー・管理者＝ `_omCanOpine()`。課題の行のすぐ下に出す（`_omOpinionRowHtml()`）、社内全体の課題では部長・リーダー全員（`_omLeaders()`）のうちまだ書いていない人を赤で出す
 - 🔕 社内管理の変更はアップデートのお知らせ（`WHATS_NEW`）に出さない（そう頼まれた）
+- 📨 **ほかの部署・課への課題の提示＝ その画面を見られる人ならだれでも（`_omCanPropose()`）**＝［＋ 課題を提示］。具体的な改善計画・期限は任意、状況・対応担当は出さない（`org_issues.proposed_by`＝提示した人・一覧に「提示：◯◯」）。
+  開き方は `openOmIssue()` の `mode` の1つだけ（full＝書ける人／propose＝提示・自分の提示を直す／plan＝その部・課のメンバーが計画だけ書く＝ `_omIsUnitMember()`）。計画を書いた人は `plan_by` / `plan_at`
+- 👥 **リーダーがいない課は、その課のメンバー全員が書ける**（`_omCanEdit()` の最後。営業課＝蛭田・高村の2人だけ・2026/12/23）
 - 役職は `OM_POSITIONS`、状況は `OM_STATUSES`。課題の一覧は 大項目 → 中の項目 でまとめる（`_omIssuesHtml()`）
 - 📒 部署ノート・課ノート＝ 社内ノートの入れ物（`group_note_folders.org_unit_code`）。`omOpenNote()` が無ければ作り、開くたびに部（＋下の課）／課のメンバーを `group_note_members` に足す
 
