@@ -743,6 +743,15 @@ STOCK のような「メンバーだけが見られるノートの入れ物」�
   - 求人ノート・候補者メモ（manual なし）は今までどおり自動保存
 - ⚠️ `SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方に `group_note_folders` / `group_notes` を入れてある
 
+### 🏢 社内管理（社内 → ⑪ 社内管理 ／ 画面キー `OM_SCREEN_KEY`＝`org_mgmt`）
+
+- 実体＝ `org_units`（code＝ all 社内全体／dept 部／sec 課＝ parent_code で部にぶら下がる・`overview` 概要）／`org_unit_members`（unit_code・user_id〈人事だけの人は空〉・user_name・position・duties＝タスクと役割分担）／`org_issues`（grp 大項目・sub 中の項目・issue・improvement・plan・status・assignees jsonb・due_date）。後ろ2つは論理削除（`SB_SOFT_DELETE_TABLES` と `TRASH_TABLES` の両方）
+- メンバーと役職ははじめ人事管理システム（`employees`）から写した（`source`＝hr）。⚠️ 名前は DB にだけ持つ
+- **見られる人は `app_settings.org_mgmt_members`（ユーザーidの配列・管理者が［閲覧メンバーの設定］で足す・外す）＋ 管理者＝ `_omIsMgmt()`**。それ以外の人は自分が入っている部・課だけ（`_omCanSee()`）。左メニューの出し入れは `refreshOrgNav()`（`_refreshTrashNav()` から呼ぶ）
+- **書けるのは `_omCanEdit()` の1箇所だけ**＝ 管理者／部＝その部の部長／課＝その課のリーダー・上の部の部長（社内全体は管理者）。メンバーを足せるのは `_omCanAddMember()`＝ 管理者・部長・リーダー（ほかの課にも）
+- 役職は `OM_POSITIONS`、状況は `OM_STATUSES`。課題の一覧は 大項目 → 中の項目 でまとめる（`_omIssuesHtml()`）
+- 📒 部署ノート・課ノート＝ 社内ノートの入れ物（`group_note_folders.org_unit_code`）。`omOpenNote()` が無ければ作り、開くたびに部（＋下の課）／課のメンバーを `group_note_members` に足す
+
 ### 🔑 STOCK 共有アカウントの貸出ボード（社内 → 🔑 STOCK共有 ／ 画面キー `STOCK_SCREEN_KEY`＝`stock_accounts`）
 
 STOCK は同じアカウントに別の端末でログインすると前の人がログアウトされるので、
