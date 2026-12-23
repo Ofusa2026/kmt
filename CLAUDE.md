@@ -749,6 +749,8 @@ STOCK のような「メンバーだけが見られるノートの入れ物」�
 - メンバーと役職ははじめ人事管理システム（`employees`）から写した（`source`＝hr）。⚠️ 名前は DB にだけ持つ
 - **見られる人は `app_settings.org_mgmt_members`（ユーザーidの配列・管理者が［閲覧メンバーの設定］で足す・外す）＋ 管理者＝ `_omIsMgmt()`**。それ以外の人は自分が入っている部・課だけ（`_omCanSee()`）。左メニューの出し入れは `refreshOrgNav()`（`_refreshTrashNav()` から呼ぶ）
 - **書けるのは `_omCanEdit()` の1箇所だけ**＝ 管理者／部＝その部の部長／課＝その課のリーダー・上の部の部長（社内全体は管理者）。メンバーを足せるのは `_omCanAddMember()`＝ 管理者・部長・リーダー（ほかの課にも）
+- 🗓 **通常業務の一覧＝ `org_tasks`**（content・freq＝ `OM_FREQS`・assignees＝名前の配列・sort＝番号）。概要のすぐ下（`_omTasksHtml()`）、並べ替えは `omMoveTask()`。メンバーの表の「タスク・役割分担」（自由記入）の下に、その人が担当する業務を番号つきで出す（`_omMembersHtml()`）。論理削除＝ 両方のリストに入れてある
+- WEB作成事業部は部長なし（書けるのは管理者だけ）
 - 役職は `OM_POSITIONS`、状況は `OM_STATUSES`。課題の一覧は 大項目 → 中の項目 でまとめる（`_omIssuesHtml()`）
 - 📒 部署ノート・課ノート＝ 社内ノートの入れ物（`group_note_folders.org_unit_code`）。`omOpenNote()` が無ければ作り、開くたびに部（＋下の課）／課のメンバーを `group_note_members` に足す
 
