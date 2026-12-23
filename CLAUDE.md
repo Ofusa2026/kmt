@@ -756,6 +756,7 @@ STOCK のような「メンバーだけが見られるノートの入れ物」�
 - 📨 **ほかの部署・課への課題の提示＝ その画面を見られる人ならだれでも（`_omCanPropose()`）**＝［＋ 課題を提示］。具体的な改善計画・期限は任意、状況・対応担当は出さない（`org_issues.proposed_by`＝提示した人・一覧に「提示：◯◯」）。
   開き方は `openOmIssue()` の `mode` の1つだけ（full＝書ける人／propose＝提示・自分の提示を直す／plan＝その部・課のメンバーが計画だけ書く＝ `_omIsUnitMember()`）。計画を書いた人は `plan_by` / `plan_at`
 - 👥 **リーダーがいない課は、その課のメンバー全員が書ける**（`_omCanEdit()` の最後。営業課＝蛭田・高村の2人だけ・2026/12/23）
+- ✅ **左の一覧の上の【やることリスト】＝ 中身・期限・だれのものかは `OM_TODOS` の1箇所だけ**（`who`＝ leaders 部長・リーダー全員／unitHead 部は部長・課はリーダー〈いない課はメンバー全員〉＝ `_omUnitHeads()`／unitAll その部・課のメンバー全員／mgmt 閲覧メンバー／all 全員）。自分の分だけ出す（`_omTodoRows(true)`）、閲覧メンバーは［全体の進み］（`openOmTodoAll()`）。済みかは 意見＝ 社内全体の `OM_WEEKLY_GRP` の課題ぜんぶに意見がある（`_omOpinionDoneBy()`）／記入＝ 概要・通常業務・課題がある（`_omFillMissing()`）／ほかは手で ✓＝ `app_settings.org_mgmt_todo_done`（{キー:{at,by}}・書くのは `omTodoToggle()` の1箇所。✓を付けられるのは責任者と管理者）
 - 🗂 **右側は横タブ3つ＝ `OM_MAIN_TABS(u)` の1箇所だけ**（① 部署について＝概要＋通常業務／② メンバーと役割／③ 課題・改善点・具体的な改善計画。社内全体は ① 社内全体について／② 部署とメンバー）。3つともDOMに置いて `setOmTab()` が display で切り替える＝ 書きかけの概要が消えない。いまのタブは `_om.tab`（部署を移っても同じタブのまま）。見出しの番号はタブごとに1から
 - 役職は `OM_POSITIONS`、状況は `OM_STATUSES`。課題の一覧は 大項目 → 中の項目 でまとめる（`_omIssuesHtml()`）
 - 📒 部署ノート・課ノート＝ 社内ノートの入れ物（`group_note_folders.org_unit_code`）。`omOpenNote()` が無ければ作り、開くたびに部（＋下の課）／課のメンバーを `group_note_members` に足す
