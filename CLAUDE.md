@@ -5745,6 +5745,15 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - KMT のぶんの記録は `data.kmt9`（実施団体＝ `REG_9_PROVIDER`）で見分ける＝ UNJ などほかの団体の記録には触らない。一斉記録は一覧の上の［📥 KMTの日本語学習支援を一斉記録］＝ `reg9BulkFill()`（無い行だけ足す・`_reg9Merge()`）、記入フォームは `reg9FillRows()`
 - 2026/11/27 に DB から 651名ぶん入れた（`updated_by`＝システム取込。案内 1,095行・定期面談 683行）。GLT の担当がいない企業（有限会社大一など6名）は実施担当者が空
 
+#### 🌸 交流・日本語の案内（左メニュー【1. 支援】／画面キー `LS_KEY`＝`local_support`）＝ **いまは管理者だけ**
+- 人材の**住居地**の市区町村の交流イベント・ボランティア・地域行事・日本語教室の情報を毎日自動で集め、人材ごとに案内メールを作って記録する。見られるかは **`_lsOn()` の1箇所**（全員に出すときはここだけ直す）
+- 表は3つ＝ `local_info_sources`（情報源。`kind`＝rss／list／link、`support_type`＝exchange／japanese／both、`org_kind`＝city／intl／tourism／other。都道府県が空＝全員共通・市区町村が空＝都道府県全体。URL の `{YYYYMM}` は当月・翌月）／`local_info_items`（地域情報。`review`＝new 未確認／ok 掲載OK／ng 対象外）／`support_guide_mails`（送った案内の記録。**公開キーは select・insert だけ**＝ 直す・消すはできない）
+- 集めるのは Edge Function **`local-info-crawl`**（AI なし・verify_jwt なし・全部読むのは5分に1回まで）。毎日 pg_cron から呼ぶ。キーワード・除外語は `app_settings.local_info_rules`（画面の ③ で直せる）、BCC は `local_support_bcc`
+- 住居地 → 市区町村は **`_lsAreaOf()` の1箇所**（「神奈川横浜市」のような県の抜け・政令市・郡・名前に市町村が入る市を見る）。出してよい情報かは **`_lsItemLive()`**（対象外でない・終わっていない・開催日不明は見つけてから `LS_KEEP_DAYS` 日まで）
+- 人材の【🌸 交流・日本語】タブ（`loadWorkerLocal`）＝ 情報を選ぶ → 文面は **`_lsComposeFill()` の1箇所** → ［📧 Gmailで作成］→ ［✅ 送信したので記録する］（`lsRecordSent`）。記録すると **11.（`data.kmt11`）／9.（`data.kmt9`）の記録簿にその日の行が入る**＝ `_lsAppendLedger()`（無ければ記録を作る・行の重なりは `_reg9Merge`）
+- 所属機関の【🌸 交流・日本語】タブ（`loadCompanyLocal`）＝ 人材の住居地ごとに、いま案内できる情報と最後の案内日
+- 案内の目安は `LS_GUIDE_MONTHS`（3か月）、数えはじめは `LS_COUNT_FROM`（2027-01-01＝ `REG_11_SYS_FROM` と同じ年）
+
 #### 👤 4・7 の一覧の【担当者】【国籍】のしぼり込み
 
 - **様式の定義に `staffNatFilter:<担当者の列のキー>` を書くだけ**（いまは 4・7＝ `explainer`）。担当者は一覧に出ている値（`cell()`）そのまま＝ 未記入の行も人材情報から入る名前でしぼれる、国籍は人材の `nationality`
