@@ -2155,6 +2155,11 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🌐 **KMTWorks の候補者＝ 名前に `KMTWORKS_LINK_RE`（KMTWorks）が入った募集リンクの続きリンク（`label`＝その token・`created_by`＝`APPLY_AUTO_BY`）を持つ人**。読むのは `loadCandKwIds()`（`loadCandidates` の中）。⚠️ 専用リンクの名前から「KMTWorks」を消すと②に出なくなる
 - 🔀 **手で②へ移した人も②**＝ `candidates.list_kind`＝'kw'（＋ `list_kind_at` / `list_kind_by`）。候補者の詳細のいちばん下（保存の行の上）の［② 候補者一覧（KMTWorks）に移動する］／［① に戻す］＝ `_cndKwMoveHtml()` / `candMoveKw()` の1組（確認を1回出す・その3列だけ PATCH）
 
+### 👤 候補者管理の⑥ 担当別（タブ `staff`）
+
+- 人材担当（`candidates.staff`。空＝担当未定）ごとに 全案件・ステータス別の件数（`CANDIDATE_STATUSES` の並び＋その他）・対応求人の件数。行を押すと求人一覧（求人コード・企業・進捗・候補者とその求人での紐付けのステータス）
+- 数えるのは `_candStaffCalc()`、描くのは `renderCandStaff()` の1箇所だけ（状態は `_candStaffUI`）。求人は `candidate_job_progress`（`loadCandStaff()` が読む）＋ 求人登録（`_candJobMap` の src が null）。①②の切り替えは統計と同じ
+
 ### 📊 候補者管理の⑤ 統計（タブ `stats`）
 
 - 候補者数・提案待ち〜内定まで「到達」した人数（全期間／登録月）・担当ごとの対応件数・担当未定・新規登録→提案待ちの日数。数えるのは `_candStatsCalc()`、描くのは `renderCandStats()` の1箇所だけ
