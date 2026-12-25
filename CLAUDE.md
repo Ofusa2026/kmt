@@ -3818,6 +3818,15 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🖼 **写真の置き場 `photos` に入れられるのは顔写真（`avatar_<有効なユーザーid>.<png|jpg|jpeg|gif|webp>`）だけ・画像だけ・2MBまで**（ポリシー `kmt_avatar_upload`。入れるのは `uploadMyAvatar()`）。使っていない `chat-files` は非公開
 - ⚠️ **kmt.html に業務データ・共有トークンを埋め直さない**。リポジトリに置いていた確認用の画像（png）も消した＝ 画面の写しはリポジトリに置かない
 
+### 🔒 社内の画面だけが使う表を閉じる計画（2026/12/25 洗い出し・まだ閉じていない）
+
+- 公開キーで読める表 132／154・消せる表 125（2026/12/25）。分け方は4つ
+  - A 社内の画面だけ（約100）＝ 入館証（`x-kmt-token`）が無いと読めないポリシーにする。**全員が入館証を持つまで待つ**（そう決めた）
+    - ⚠️ `kmt_session_user` は last_used_at を UPDATE するので、GET（読むだけの取引）のポリシーでは使えない＝ 読むだけで確かめる別の関数を作ってから
+  - B ログインなしの外部ページ（`#candform` / `#regsign` / `#yoryoext` / `#jobform` / `#hearing`）＝ リンクの token で確かめる SECURITY DEFINER の関数に移してから閉じる
+  - C 外のシステム（GAS＝ mail_inbox・workers ／ WordPress＝ candidates・job_progress・hp_* ／ 案シス ansys.gyosei-cambo.com＝ chat_rooms・chat_messages・workers）＝ 持ち主と相談してから
+  - D Realtime（チャット）＝ 表を閉じると止まるので A と一緒に見直す
+
 ### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
 
 - **中身は `MUST_READ_NOTICES` の1箇所だけ**（`key`／`ver`＝文を借りる WHATS_NEW の版／`until`＝出す最後の日／`title`／`lead`）。文は WHATS_NEW の同じ版の items をそのまま出す（2つ持たない）
