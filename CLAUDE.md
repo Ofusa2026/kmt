@@ -3799,6 +3799,15 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 💴 返金口座は `refund_account_get_v2` / `refund_account_set_v2`（暗証番号を覚えていなければ［🔓 暗証番号を入れて開く］＝ `rdfAcctUnlock()`）
 - 🔒 **2026/12/25 に閉じたもの**＝ `users` は公開キーから読むだけ（追加・変更・削除の権限なし）／`app_settings` も読むだけ／古い `stock_secret_list`・`refund_account_get`・`refund_account_set` は公開キーから呼べない（v2 が中で使う）／`stock_secret_get`・`stock_secret_set` は消した／`sync_apply_records` は毎日の自動実行だけ／**`users.pin_code` の列は消した**（暗証番号は `user_pins` のハッシュだけ。`_kmt_pin_sync` のトリガーも消した）
 
+### 🎫 管理者用の関数は入館証で確かめる（2026/12/25）
+
+- **Supabase に送るヘッダーは `_sbHeaders()` の1箇所だけ**（`_sbFetchOne` / `sbFetchPage` / `_pinRpc` / `_jobShareRpc` / `_refundRpc` / `_stockRpc` / `_yoryoRpc` が通す）＝ 入館証（`_kmtToken()`）があれば `x-kmt-token` を付ける
+- DB は **`_kmt_req_check(p_user_id)`**＝ ヘッダーの入館証の人（`_kmt_req_uid()`＝ `kmt_session_user`）と `p_user_id` が同じでなければ `SESSION_NG`。
+  入れてあるのは `_kmt_admin_name` / `_job_share_admin`（＝ `audit_archive_*` / `job_share_admin_*` / `sr_ext_admin_*`）と `kmt_system_health` / `yoryo_ext_report` / `yoryo_quiz_admin` / `yoryo_quiz2_admin` / `yoryo_quiz_save` / `yoryo_quiz2_save`
+  - ⚠️ **新しく管理者用の関数を作るときは、役割を見る前に `perform public._kmt_req_check(p_user_id::text);` を書く**（職員の番号はログイン画面の一覧から見えるので、番号だけで通さない）
+  - 効かせるかは `private_settings.session_enforce`（`on`／`off`）。画面が入館証を送るようになった版を出してから `on` にする
+- 画面は `SESSION_NG` が返ると `_sbSessionNg()` → `_kmtSessionLost()`（ログインし直しの案内）
+
 ### 🗂 公開リポジトリから外した業務データ（セキュリティS3 ／ 2026/12/25）
 
 - 💴 **支援委託費の実績（過去のExcel）は DB の `fee_actuals`（管理番号 × 月で1行・`amount` は jsonb＝数字か「退職」などの文字）**。RLS 有効・ポリシーなし。

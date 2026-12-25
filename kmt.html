@@ -2308,6 +2308,7 @@ async function _sbFetchOne(path, opts={}) {
       headers['x-ofusa-user'] = encodeURIComponent(currentUser.name);
     }
   } catch(e) {}
+  { const t = _kmtToken(); if (t) headers['x-kmt-token'] = t; }   // 入館証（DB の _kmt_req_check が見る）
   // ページネーション用: countも返す
   if (opts.count) headers['Prefer'] = (headers['Prefer'] ? headers['Prefer'] + ',' : '') + 'count=exact';
   const { headers: _h, prefer: _p, count: _c, ...restOpts } = opts;
@@ -2318,6 +2319,7 @@ async function _sbFetchOne(path, opts={}) {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       kmtLog('❌ ' + method, table + ' 失敗: ' + (err.message || res.statusText), err, '#dc2626');
+      _sbSessionNg(err.message);
       throw new Error(err.message || res.statusText);
     }
     if (opts.method === 'DELETE') {
@@ -2359,9 +2361,7 @@ async function sbFetchPage(table, query, page, pageSize) {
   const to = from + pageSize - 1;
   const res = await fetch(SB_URL + '/rest/v1/' + table + '?' + query, {
     headers: {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
-      'Content-Type': 'application/json',
+      ..._sbHeaders(),
       'Prefer': 'count=exact',
       'Range': from + '-' + to,
       'Range-Unit': 'items'
@@ -17941,11 +17941,11 @@ function backToUserSelect() {
 //    ⚠️ sbFetch を通さない＝ 送った暗証番号を操作ログ（kmtLog）に残さない
 async function _pinRpc(fn, args) {
   const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+    headers:_sbHeaders(),
     body: JSON.stringify(args) });
   const text = await res.text();
   if (!res.ok) {
-    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {}
+    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {} _sbSessionNg(m);
     const err = new Error(/too_many_attempts/.test(m) ? 'まちがいが続いたため、しばらく使えません' : (m || res.statusText));
     err.tooMany = /too_many_attempts/.test(m);
     throw err;
@@ -18031,6 +18031,14 @@ async function withMyPin(why, fn) {
 // 🎫 入館証（ログインのしるし）＝ kmt_login が返す64文字。置き場所はここの1箇所だけ（localStorage の kmt_session_token）
 //    大房DBの案件（受付番号・依頼）は、これを持っている人だけが kmt-bridge 経由で読み書きできる
 const KMT_TOKEN_KEY = 'kmt_session_token';
+// 入館証が無い・切れている（DB が SESSION_NG を返した）→ ログインし直しの案内（_kmtSessionLost は1回だけ出す）
+function _sbSessionNg(m) { if (/SESSION_NG/.test(String(m || ''))) { try { _kmtSessionLost(); } catch(e) {} } }
+// Supabase に送るヘッダーは _sbHeaders() の1箇所だけ＝ 入館証（x-kmt-token）があれば付ける（DB の管理者用の関数が _kmt_req_check で見る）
+function _sbHeaders() {
+  const h = { apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' };
+  const t = _kmtToken(); if (t) h['x-kmt-token'] = t;
+  return h;
+}
 function _kmtToken() { try { return localStorage.getItem(KMT_TOKEN_KEY) || ''; } catch(e) { return ''; } }
 function _kmtTokenSet(t) { try { if (t) localStorage.setItem(KMT_TOKEN_KEY, t); else localStorage.removeItem(KMT_TOKEN_KEY); } catch(e) {} }
 // 入館証が無い・切れている → 一度ログインし直してもらう（案内は1回だけ）
@@ -33599,9 +33607,9 @@ const JOB_SHARE_SORTS = {
 const JOB_SHARE_GROUPS = { nat:'国籍別', org:'登録支援機関別' };
 async function _jobShareRpc(fn, args){
   const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+    headers:_sbHeaders(), body: JSON.stringify(args) });
   const text = await res.text();
-  if (!res.ok) { let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {}
+  if (!res.ok) { let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {} _sbSessionNg(m);
     throw new Error(/TOKEN_NG/.test(m) ? 'TOKEN_NG' : /ADMIN_NG/.test(m) ? '管理者だけが使えます' : (m || res.statusText)); }
   return text ? JSON.parse(text) : null;
 }
@@ -41513,9 +41521,9 @@ const REFUND_ACCT_PH = '例）〇〇銀行　〇〇支店　普通　1234567　�
 let _rdfAcct = null, _rdfAcctSnap = '';
 async function _refundRpc(fn, args){
   const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+    headers:_sbHeaders(), body: JSON.stringify(args) });
   const text = await res.text();
-  if (!res.ok) { let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {}
+  if (!res.ok) { let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {} _sbSessionNg(m);
     throw new Error(/ACCT_NG/.test(m) ? '口座を直せるのは入力した人と経理担当だけです' : (m || res.statusText)); }
   return text ? JSON.parse(text) : null;
 }
@@ -63341,11 +63349,11 @@ async function stockForceRelease(id) {
 // ---------- ID・パスワード（暗証番号で見る。書けるのは管理者だけ） ----------
 async function _stockRpc(fn, args) {
   const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+    headers:_sbHeaders(),
     body: JSON.stringify(args) });
   const text = await res.text();
   if (!res.ok) {
-    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {}
+    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {} _sbSessionNg(m);
     const err = new Error(/PIN_NG/.test(m) ? '暗証番号が違います' : (m || res.statusText));
     err.pinNg = /PIN_NG/.test(m);
     throw err;
@@ -77342,10 +77350,10 @@ function _yoryoPassed2(no, userId){ return _yoryoAttemptsOf2(no, userId).some(a 
 function _yoryoShowSummary(no){ if (_yoryoExt) return false; return !_yoryoCanCheck() || !!_yoryoMyCheck(no); }
 async function _yoryoRpc(fn, args){
   const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+    headers:_sbHeaders(), body: JSON.stringify(args) });
   const text = await res.text();
   if (!res.ok) {
-    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {}
+    let m = ''; try { m = JSON.parse(text).message || ''; } catch(e) {} _sbSessionNg(m);
     const cd = m.match(/COOLDOWN:(\d+)/);
     const map = { ALREADY_PASSED:'この章の試験はもう合格しています', NO_QUIZ:'この章の問題がまだ入っていません', USER_NG:'ログインし直してください',
       ADMIN_NG:'管理者だけが見られます', ATTEMPT_NG:'この試験は見つかりません', ALREADY_SUBMITTED:'この試験はもう答えを出しています', QUIZ_NG:'試験に合格してから確認できます', NEED_LV1:'先に○✕の試験に合格してください', NOT_PASSED:'合格した回だけ答えと解説を見られます', NOT_CLEAN:'画面移動のない合格のあとで答えと解説を見られます（再試験をお願いします）', NOT_SUBMITTED:'まだ答えを出していません' };
