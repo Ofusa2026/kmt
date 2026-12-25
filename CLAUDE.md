@@ -3824,6 +3824,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - A 社内の画面だけ（約100）＝ 入館証（`x-kmt-token`）が無いと読めないポリシーにする。**全員が入館証を持つまで待つ**（そう決めた）
     - ⚠️ `kmt_session_user` は last_used_at を UPDATE するので、GET（読むだけの取引）のポリシーでは使えない＝ 読むだけで確かめる別の関数を作ってから
   - B ログインなしの外部ページ（`#candform` / `#regsign` / `#yoryoext` / `#jobform` / `#hearing`）＝ リンクの token で確かめる SECURITY DEFINER の関数に移してから閉じる
+    - ✍️ `#regsign` は移した（2026/12/25）＝ 読むのは `reg_sign_open(p_token)`（見せてよい列だけ）／書くのは `reg_sign_submit(p_token, p_signature)`（画像だけ・一度だけ）。画面は `openRegSignByToken` / `regSignSubmit`（`_pinRpc`）。表はまだ閉じていない
   - C 外のシステム（GAS＝ mail_inbox・workers ／ WordPress＝ candidates・job_progress・hp_* ／ 案シス ansys.gyosei-cambo.com＝ chat_rooms・chat_messages・workers）＝ 持ち主と相談してから
   - D Realtime（チャット）＝ 表を閉じると止まるので A と一緒に見直す
 
