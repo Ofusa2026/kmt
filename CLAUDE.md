@@ -2944,7 +2944,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 ### 求人ヒアリングフォーム
 
 - `#hearing` のリンクで**ログインなしで開ける**（`initLogin` の先頭で分岐）。外に渡せる
-- 送ると `job_progress` に `progress='詳細確認中'` / `source='hearing'` で登録される。
+- 送ると `job_progress` に `progress='詳細確認中'` / `source='hearing'` で登録される（🔒 DB の `hearing_submit` を通す）。
   **別テーブルを作らない**（＝「直でKMTシステムに反映」がそのまま成立する）
 - 精査もれは求人・候補者アラートの「ヒアリングフォームから届いた未精査の案件」に出る
 - **求人管理のツールバーからはボタンを外した**（企業への記入リンクは案件ごとに発行する運用にしたため）。
@@ -3837,6 +3837,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
     - 🌐 `#yoryoext` は移した（2026/12/25）＝ `yoryo_ext_open(p_token, p_taker_id)`（リンク・受験者〈そのリンクの人だけ〉・版・自分の受験の記録。最後に見た時刻もここで残す）／`yoryo_ext_register`（受験者の登録）／`yoryo_ext_pdf`（本文のPDF）。画面は `openYoryoExtByToken` / `yoryoExtRegister` / `_yoryoExtStart` / `_yoryoLoadAttempts` / `_yoryoGetPdf` の `_yoryoExt` の分岐。試験そのもの（start / submit）は前から関数
     - 📄 `#jobform` は移した（2026/12/25）＝ `job_form_open(p_token)`（リンク＋求人案件の画面に要る列だけ＝ 金額・担当・社内メモは返さない）／`job_form_draft`（一時保存）／`job_form_submit`（回答の記録＋求人案件への反映＝ 書ける列は `_job_form_write_cols()`・sheet_ext／sheet_meta／受付日／登録支援機関のコードも DB）／`job_form_orgs` / `job_form_org_add`（登録支援機関の検索・新規登録＝ 番号は DB が振る）／`job_apply_submit`（求人登録リンク＝ 案件と続きリンクを作る。進捗・登録元・受付日は DB が入れる）。画面は `openJobSheetFormByToken` / `saveJobFormDraft` / `submitJobForm` / `_jsfLoadOrgs` / `saveJsfOrgNew` / `submitJobApply`。社内の下見（token なし）は今までどおり。⚠️ **求人票の項目（`JOB_SHEET_GROUPS` の col）を足したら DB の `_job_form_sheet_cols()` にも足す**（足さないと外部の画面に出ず・保存もされない）
     - 🧑 `#candform` は移した（2026/12/25）＝ `cand_form_open(p_token)`（リンク＋候補者の本人に見せてよい列だけ＝ 社内メモ・担当・評価・状況は返さない。外に出さない列は `_cand_form_hidden_cols()` の1箇所）／`cand_form_draft` / `cand_form_submit`（履歴書リンク＝ 書くのは `_cand_form_pick()` を通した列だけ・受付日と有効期間は空のときだけ DB が入れる）／`cand_apply_dup`（募集リンクの二重登録の確認＝ 期限だけ返す）／`cand_apply_jobs`（求人サイトの求人コード → 番号・分野・職種）／`cand_apply_submit`（候補者・続きリンク・求人への紐付けを作る＝ 状況・受付日・有効期限・【テスト】は DB が入れる。期限内の同じ人は `DUP_LIVE`）。画面は `openCandFormByToken` / `saveCandFormDraft` / `submitCandForm` / `findCandDup` / `_applyPfLoadJobs` / `_submitApplyFormBody`。外部（ログインなし）では一次面接の質問（`interview_questions`）を読まない。⚠️ **候補者の表に社内だけの列を足したら `_cand_form_hidden_cols()` にも足す**（足さないと本人に見えて・書けてしまう）
+    - 📝 `#hearing` は移した（2026/12/25）＝ `hearing_submit(p_row, p_line)`（token の無いリンクなので、入れられる列を決め・進捗／登録元は DB が入れ・10分に20件を超えたら `RATE_NG`。📱 LINEグループの作成依頼のチャット投稿も同じ関数）。画面は `submitHearingForm`
+    - ✅ **これで外部ページ（B）は全部、表を直接読み書きしなくなった**。表を閉じるのは A（社内の画面）といっしょに
   - C 外のシステム（GAS＝ mail_inbox・workers ／ WordPress＝ candidates・job_progress・hp_* ／ 案シス ansys.gyosei-cambo.com＝ chat_rooms・chat_messages・workers）＝ 持ち主と相談してから
   - D Realtime（チャット）＝ 表を閉じると止まるので A と一緒に見直す
 
