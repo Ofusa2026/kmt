@@ -3797,6 +3797,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - ⚙️ **`app_settings` の書き込みは `appSettingWrite()` / `appSettingSave()`（＝ DB の `app_setting_write`）の1箇所だけ**。だれでも書けるキーは `APP_SETTING_OPEN_KEYS`（DB の関数の open_keys と**必ずそろえる**）、ほかは管理者＋暗証番号。⚠️ `sbFetch('app_settings…', {method:'POST'/'DELETE'})` を書かない
 - 🔑 STOCK の ID・パスワードは `stock_secret_list_v2` / `stock_secret_set_v2`（見るのも暗証番号が要る＝ カードの［🔓 表示する］＝ `stockUnlockSecrets()`。一度開いたら画面にいるあいだは取り直さない）
 - 💴 返金口座は `refund_account_get_v2` / `refund_account_set_v2`（暗証番号を覚えていなければ［🔓 暗証番号を入れて開く］＝ `rdfAcctUnlock()`）
+- 🔒 **2026/12/25 に閉じたもの**＝ `users` は公開キーから読むだけ（追加・変更・削除の権限なし）／`app_settings` も読むだけ／古い `stock_secret_list`・`refund_account_get`・`refund_account_set` は公開キーから呼べない（v2 が中で使う）／`stock_secret_get`・`stock_secret_set` は消した／`sync_apply_records` は毎日の自動実行だけ／**`users.pin_code` の列は消した**（暗証番号は `user_pins` のハッシュだけ。`_kmt_pin_sync` のトリガーも消した）
 
 ### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
 
