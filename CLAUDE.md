@@ -215,7 +215,11 @@ UI変更やロジック変更のときは実際に描画して確かめる。
   「いつ・だれが」が出ず、保管期限も効かない）
 
 - スキーマ変更・データ確認は Supabase MCP（`execute_sql`）または管理画面から
-- 新テーブルは既存に合わせて `DISABLE ROW LEVEL SECURITY` ＋ `GRANT ALL TO anon, authenticated, service_role`
+- 🔒 **新テーブル・新関数は自動では公開されない**（2026/12/25 に default privileges を変えた＝ postgres が作るものは anon に権限が付かない）
+  - ⚠️ **`DISABLE ROW LEVEL SECURITY` ＋ `GRANT ALL TO anon` はもう使わない**（前のきまり。公開キーだけでだれでも読み書き・削除できてしまう）
+  - 新テーブルは **`ENABLE ROW LEVEL SECURITY`・ポリシーなし**で作り、読み書きは SECURITY DEFINER の関数（`SET search_path` を必ず書く）を通す。
+    画面から直接読む必要がある表だけ、必要な権限（たいてい SELECT だけ）を anon に個別に `GRANT` する（INSERT / UPDATE / DELETE / TRUNCATE は付けない）
+  - 画面から呼ぶ関数は `GRANT EXECUTE ON FUNCTION … TO anon` を個別に書く（書かないと画面から呼べない）。管理者の操作は管理者＋暗証番号（`_kmt_pin_ok()`）を関数の中で確かめる
 - ⚠️ **upsert（`Prefer: resolution=merge-duplicates`）は `on_conflict` が要る。**
   PostgREST は書かないと**主キー**で重複を見るので、「主キーとは別の一意制約」があるテーブルは
   `duplicate key value violates unique constraint …` で**保存がまるごと落ちる**
