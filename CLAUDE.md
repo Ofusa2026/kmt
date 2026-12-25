@@ -3786,6 +3786,14 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 🧹 **`INTRO_DECISION_SEED` / `JOB_PROGRESS_SEED` は空の配列**（取り込みは済んだ。公開リポジトリに実データ＝人材名・企業名・金額を置かない）。⚠️ **kmt.html に実データのシードを埋め直さない**
 - ⚠️ まだ残っている大きな穴＝ ほぼ全部の表で RLS が無効（公開キーで読み書きできる）／ログイン済みかはブラウザの `kmt_current_user` を信じているだけ。本当に直すには Supabase Auth ＋ RLS（段階的な作り替え）
 
+### 🔐 大事な書き込みは暗証番号つきの DB 関数だけ（セキュリティS2 ／ 2026/12/25）
+
+- **暗証番号をたずねるのは `askMyPin(why)` / `withMyPin(why, fn)` の1組だけ**（入れた番号はメモリに `PIN_CACHE_MS`＝10分だけ覚える。localStorage には書かない）。`fn(pin)` の返りが暗証番号ちがい（`_isPinNg()`＝ err:'PIN_NG' ／ pin_ok:false ／ ok:false で err なし）なら1回だけたずね直す
+- 👤 **`users` の書き込みは DB の関数だけ**＝ `admin_user_save`（追加・変更。書ける列は関数の中の一覧だけ／新しいユーザーは user_pins に 0000 を入れる）／`admin_user_delete`／`admin_users_set_team`（管理者＋暗証番号＝ `_kmt_admin_ok()`）／`my_profile_save`（本人＋暗証番号・名前とアイコンだけ）。画面からは `_adminUserRpc()` を通す。⚠️ **マイページで自分の役割は変えられない**（前は自分で管理者にできた）
+- ⚙️ **`app_settings` の書き込みは `appSettingWrite()` / `appSettingSave()`（＝ DB の `app_setting_write`）の1箇所だけ**。だれでも書けるキーは `APP_SETTING_OPEN_KEYS`（DB の関数の open_keys と**必ずそろえる**）、ほかは管理者＋暗証番号。⚠️ `sbFetch('app_settings…', {method:'POST'/'DELETE'})` を書かない
+- 🔑 STOCK の ID・パスワードは `stock_secret_list_v2` / `stock_secret_set_v2`（見るのも暗証番号が要る＝ カードの［🔓 表示する］＝ `stockUnlockSecrets()`。一度開いたら画面にいるあいだは取り直さない）
+- 💴 返金口座は `refund_account_get_v2` / `refund_account_set_v2`（暗証番号を覚えていなければ［🔓 暗証番号を入れて開く］＝ `rdfAcctUnlock()`）
+
 ### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
 
 - **中身は `MUST_READ_NOTICES` の1箇所だけ**（`key`／`ver`＝文を借りる WHATS_NEW の版／`until`＝出す最後の日／`title`／`lead`）。文は WHATS_NEW の同じ版の items をそのまま出す（2つ持たない）
