@@ -137,6 +137,7 @@ UI変更やロジック変更のときは実際に描画して確かめる。
 - 🧾 **操作ログに在席・既読を残さない**＝ `trg_audit_user_presence` は**状態（status）が変わったときだけ**、`trg_audit_chat_read_at` は外した。
   ⚠️ **60秒ごとに書く表・押すたびに書く表に `audit_trigger_func` を付けない**（月報の支援人数は `audit_log` の `workers` の行だけを見るので影響なし）
 - 🗂 2026/11/25 に足した index＝ `chat_messages(chat_room_id, created_at desc)` / `chat_messages(created_at)` / `reg_sign_links(task_no, created_at desc)` / `reg_sign_links(task_no, worker_id)` /
+- 🗂 2026/12/25 に足した index＝ `idx_audit_log_workers_status`（audit_log の `table_name='workers' and changed_fields->'status' is not null` だけ・32kB）＝ 月報・実績／評価制度の在職ステータスの記録（`_mrLoadSrc`）が3秒を超えて落ちていた。⚠️ **audit_log に index を足すときは `create index concurrently`**（書き込みを止めない）
   `workers(company_id)` / `chat_rooms(worker_id)` / `company_meetings(company_id)` / `sales_forecast(company_id)`
 
 #### 🗄 データ管理（⚙️ 設定のいちばん下・管理者だけ ／ 画面キー `SYS_DATA_KEY`＝`sys_data`）
