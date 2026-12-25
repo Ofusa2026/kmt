@@ -3799,6 +3799,14 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 - 💴 返金口座は `refund_account_get_v2` / `refund_account_set_v2`（暗証番号を覚えていなければ［🔓 暗証番号を入れて開く］＝ `rdfAcctUnlock()`）
 - 🔒 **2026/12/25 に閉じたもの**＝ `users` は公開キーから読むだけ（追加・変更・削除の権限なし）／`app_settings` も読むだけ／古い `stock_secret_list`・`refund_account_get`・`refund_account_set` は公開キーから呼べない（v2 が中で使う）／`stock_secret_get`・`stock_secret_set` は消した／`sync_apply_records` は毎日の自動実行だけ／**`users.pin_code` の列は消した**（暗証番号は `user_pins` のハッシュだけ。`_kmt_pin_sync` のトリガーも消した）
 
+### 🗂 公開リポジトリから外した業務データ（セキュリティS3 ／ 2026/12/25）
+
+- 💴 **支援委託費の実績（過去のExcel）は DB の `fee_actuals`（管理番号 × 月で1行・`amount` は jsonb＝数字か「退職」などの文字）**。RLS 有効・ポリシーなし。
+  読むのは **`_loadFeeActuals()` の1箇所だけ**（DB の `fee_actuals_get(p_token)`＝ 入館証が要る）。呼ぶのは `loadFeeExcluded()` の先頭＝ 支援委託費の表・売上への同期・請求書CSV が同じものを見る。中身は今までどおり `FEE_ACTUALS`
+- 📊 **O-Link 案件進捗の共有リンクは DB の `private_settings`（キー `org_view_url`）**。読むのは `_ofusaViewUrl()`（DB の `private_setting_get(p_token, p_key)`＝ 入館証が要る・読めるキーは関数の中の一覧だけ）。iframe と［別タブで開く］が通る
+  - ⚠️ リンクのトークンは前の公開リポジトリに残っているので、大房（O-Link）側で作り直したら `private_settings.org_view_url` を書き替える
+- ⚠️ **kmt.html に業務データ・共有トークンを埋め直さない**。リポジトリに置いていた確認用の画像（png）も消した＝ 画面の写しはリポジトリに置かない
+
 ### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
 
 - **中身は `MUST_READ_NOTICES` の1箇所だけ**（`key`／`ver`＝文を借りる WHATS_NEW の版／`until`＝出す最後の日／`title`／`lead`）。文は WHATS_NEW の同じ版の items をそのまま出す（2つ持たない）
