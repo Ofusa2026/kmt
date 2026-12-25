@@ -3780,6 +3780,10 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   ⚠️ **`users?select=*` と書かない**（DB で `pin_code` の列を公開キーから読めなくしてあるので、通信がまるごと落ちる）。**`users` に列を足したら `USER_SAFE_COLS` にも足す＋ DB でその列の GRANT も足す**
   - 🛡 **DB（2026/12/14 に入れた）**＝ `users` は列ごとの権限（`pin_code` だけ公開キーから読み書き不可）／`audit_trigger_func()` は `pin_code` を記録しない（前の91件も消した）／`audit_log` は更新も `trg_audit_log_guard_upd` で止める（消す・直すのは `kmt.audit_purge` を立てたときだけ）。`verify_pin` は最後にログインできた時より後のまちがいが3回で止める
 - 🧹 **`INTRO_DECISION_SEED` / `JOB_PROGRESS_SEED` は空の配列**（取り込みは済んだ。公開リポジトリに実データ＝人材名・企業名・金額を置かない）。⚠️ **kmt.html に実データのシードを埋め直さない**
+- 🎫 **入館証（2026/12/25〜・ver.20261225.9）**＝ 暗証番号が通った人にだけ渡す合鍵。`checkPin()` は `verify_pin` ではなく **`kmt_login(p_user_id, p_pin)`** を呼び（中で `verify_pin`）、返りの `token` を `_kmtTokenSet()` が localStorage の `kmt_session_token` に置く（読み書きは `_kmtToken()` / `_kmtTokenSet()` の1箇所だけ）
+  - DB は `kmt_sessions`（sha256 だけ・60日・RLS有効でポリシーなし）。確かめるのは `kmt_session_user(p_token)`、消すのは `kmt_logout(p_token)`。0000 のままの人には渡さない。暗証番号を変えると、その人の入館証は全部使えなくなる（`trg_kmt_sessions_on_pin`）
+  - **大房DBの `kmt_…` の機能を呼ぶのは `ofusaBridge(fn, args)` の1箇所だけ**（`ofusaRpc` / `ofusaInsertIntake` はここを通る）＝ 大房の Edge Function `kmt-bridge` が入館証を確かめてから返す。⚠️ `ofusaFetch('rpc/kmt_…')` と直接呼ばない（大房側で閉じる予定）
+  - 入館証が無い・切れているときは `_kmtSessionLost()` がログインし直しの案内を出す
 - ⚠️ まだ残っている大きな穴＝ ほぼ全部の表で RLS が無効（公開キーで読み書きできる）／ログイン済みかはブラウザの `kmt_current_user` を信じているだけ。本当に直すには Supabase Auth ＋ RLS（段階的な作り替え）
 
 ### 📣 必ず読んでもらうお知らせ（全員・確認を押すまで先へ進めない）
