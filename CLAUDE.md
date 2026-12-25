@@ -1521,6 +1521,8 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
 
 ### 求人票の外部記入リンク
 
+- 🔒 **外部の画面の読み書きは DB の関数だけ**（`job_form_*` / `job_apply_submit`。下の「社内の画面だけが使う表を閉じる計画」の B）。**求人票の項目を足したら `_job_form_sheet_cols()` にも足すこと**
+
 企業（先方）に求人票の項目を直接書いてもらう仕組み。
 
 - 実体は **`job_sheet_links`**。1リンク＝1レコードで、`token` で開く
@@ -3831,6 +3833,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
   - B ログインなしの外部ページ（`#candform` / `#regsign` / `#yoryoext` / `#jobform` / `#hearing`）＝ リンクの token で確かめる SECURITY DEFINER の関数に移してから閉じる
     - ✍️ `#regsign` は移した（2026/12/25）＝ 読むのは `reg_sign_open(p_token)`（見せてよい列だけ）／書くのは `reg_sign_submit(p_token, p_signature)`（画像だけ・一度だけ）。画面は `openRegSignByToken` / `regSignSubmit`（`_pinRpc`）。表はまだ閉じていない
     - 🌐 `#yoryoext` は移した（2026/12/25）＝ `yoryo_ext_open(p_token, p_taker_id)`（リンク・受験者〈そのリンクの人だけ〉・版・自分の受験の記録。最後に見た時刻もここで残す）／`yoryo_ext_register`（受験者の登録）／`yoryo_ext_pdf`（本文のPDF）。画面は `openYoryoExtByToken` / `yoryoExtRegister` / `_yoryoExtStart` / `_yoryoLoadAttempts` / `_yoryoGetPdf` の `_yoryoExt` の分岐。試験そのもの（start / submit）は前から関数
+    - 📄 `#jobform` は移した（2026/12/25）＝ `job_form_open(p_token)`（リンク＋求人案件の画面に要る列だけ＝ 金額・担当・社内メモは返さない）／`job_form_draft`（一時保存）／`job_form_submit`（回答の記録＋求人案件への反映＝ 書ける列は `_job_form_write_cols()`・sheet_ext／sheet_meta／受付日／登録支援機関のコードも DB）／`job_form_orgs` / `job_form_org_add`（登録支援機関の検索・新規登録＝ 番号は DB が振る）／`job_apply_submit`（求人登録リンク＝ 案件と続きリンクを作る。進捗・登録元・受付日は DB が入れる）。画面は `openJobSheetFormByToken` / `saveJobFormDraft` / `submitJobForm` / `_jsfLoadOrgs` / `saveJsfOrgNew` / `submitJobApply`。社内の下見（token なし）は今までどおり。⚠️ **求人票の項目（`JOB_SHEET_GROUPS` の col）を足したら DB の `_job_form_sheet_cols()` にも足す**（足さないと外部の画面に出ず・保存もされない）
   - C 外のシステム（GAS＝ mail_inbox・workers ／ WordPress＝ candidates・job_progress・hp_* ／ 案シス ansys.gyosei-cambo.com＝ chat_rooms・chat_messages・workers）＝ 持ち主と相談してから
   - D Realtime（チャット）＝ 表を閉じると止まるので A と一緒に見直す
 
