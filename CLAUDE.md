@@ -3825,6 +3825,7 @@ KMT → 大房の「📥 受信トレイ」に案件依頼を直接入れる仕�
     - ⚠️ `kmt_session_user` は last_used_at を UPDATE するので、GET（読むだけの取引）のポリシーでは使えない＝ 読むだけで確かめる別の関数を作ってから
   - B ログインなしの外部ページ（`#candform` / `#regsign` / `#yoryoext` / `#jobform` / `#hearing`）＝ リンクの token で確かめる SECURITY DEFINER の関数に移してから閉じる
     - ✍️ `#regsign` は移した（2026/12/25）＝ 読むのは `reg_sign_open(p_token)`（見せてよい列だけ）／書くのは `reg_sign_submit(p_token, p_signature)`（画像だけ・一度だけ）。画面は `openRegSignByToken` / `regSignSubmit`（`_pinRpc`）。表はまだ閉じていない
+    - 🌐 `#yoryoext` は移した（2026/12/25）＝ `yoryo_ext_open(p_token, p_taker_id)`（リンク・受験者〈そのリンクの人だけ〉・版・自分の受験の記録。最後に見た時刻もここで残す）／`yoryo_ext_register`（受験者の登録）／`yoryo_ext_pdf`（本文のPDF）。画面は `openYoryoExtByToken` / `yoryoExtRegister` / `_yoryoExtStart` / `_yoryoLoadAttempts` / `_yoryoGetPdf` の `_yoryoExt` の分岐。試験そのもの（start / submit）は前から関数
   - C 外のシステム（GAS＝ mail_inbox・workers ／ WordPress＝ candidates・job_progress・hp_* ／ 案シス ansys.gyosei-cambo.com＝ chat_rooms・chat_messages・workers）＝ 持ち主と相談してから
   - D Realtime（チャット）＝ 表を閉じると止まるので A と一緒に見直す
 
