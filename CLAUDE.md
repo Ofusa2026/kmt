@@ -6861,7 +6861,7 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 ### 🌏 評価制度の「1-3. 各期の目標達成・支援人数・売上（国籍別）」
 
 - 社内全体のページ（`_evCompanyHtml`）の 1-3。**数えるのは `_evQuarterNat()`、画面は `_evQuarterNatHtml()` の1箇所だけ**。
-  期は全体目標（`sales_targets`）がある年の4期。目標は `kmt_target`（決定）＋ `intro_target`（紹介。空なら「紹介なし」）
+  期は全体目標（`sales_targets`）がある年の4期＋ **通年（`EV_Q_ALL`＝その年の1〜12月。目標は4期の合計・比べる相手は前の年の通年）**。目標は `kmt_target`（決定）＋ `intro_target`（紹介。空なら「紹介なし」）
 - 国籍の行は `MR_SUPPORT_TEAMS`（月報と同じ5か国＋その他）＋ `EV_NAT_UNKNOWN`（不明）
   - 決定人数＝売上の初期費用の数量。**国籍は人材名から引く**（`_evNatOfName()` ＝ workers・intro_decisions・candidates の名前 → 国籍）
   - 支援人数＝期末の月の `_mrSupportOf()`（月報・実績と同じ。今の期は今月）
