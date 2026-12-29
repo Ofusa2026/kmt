@@ -6858,6 +6858,15 @@ GLTの月報Excel（国別チーム月報・年度まとめ・3か月ごと目�
 - 毎月の売上の増減（`_evCompanyCalc` の `sales`）も過去ぶんを足すので、`EV_COMPANY_SALES_FROM`（2024-01）から数える
   （＝社内全体の点の「毎月の売上」の月平均も2024年1月からになる）
 
+### 💹 評価制度の 3-2 決算期の切り替え ／ 3-3 決算期ごとの損益（管理者だけ）
+
+- **株式会社KMT の決算日は6月30日＝ 決算期は `KMT_FY_START_MONTH`(7) 月〜翌年6月**。期の区切りは **`_evYearKey()` / `_evYearIdx()` / `_evYearLabel()` の3つだけ**（暦年／決算期の両方）。3-2 の切り替えは `_evYearMode`（`setEvYearMode()`）
+- 3-3 の決算の数字は DB の **`fiscal_results`**（`fy`＝期のはじまりの年。RLS 有効・ポリシーなし・公開キーの権限なし）。読むのは `fiscal_results_get(p_user_id)`（入館証＋管理者）、書くのは `fiscal_results_save(p_user_id, p_pin, p_row)`（管理者＋暗証番号・`_delete` で削除）
+  - ⚠️ **kmt.html・CLAUDE.md に決算の数字を書かない**（公開リポジトリ）。2026/12/30 に R6.7〜R7.6・R7.7〜R8.6 の2期を決算書から入れた
+  - 入れるのは 売上高・値引/戻り高・販管費・営業外収益/費用・特別利益/損失・法人税等（`EV_FIS_FIELDS`）。営業利益・経常利益・当期純利益は **`_evFisCalc()` の1箇所**で計算する
+  - 画面は `_evFiscalHtml()`（管理者でなければ何も出さない）、入力は `openFiscalEdit()` → `saveFiscal()`。読み込みは `_evCoLoad` の中の `_evFisLoad()`
+  - 「システムの売上（参考）」は売上管理の合計を同じ区切りで出したもの（一般社団法人KMT も入る＝ 決算書とは合わない）
+
 ### 🌏 評価制度の「1-3. 各期の目標達成・支援人数・売上（国籍別）」
 
 - 社内全体のページ（`_evCompanyHtml`）の 1-3。**数えるのは `_evQuarterNat()`、画面は `_evQuarterNatHtml()` の1箇所だけ**。
